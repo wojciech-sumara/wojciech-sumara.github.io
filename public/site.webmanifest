@@ -1,0 +1,17 @@
+{
+  "name": "Wojciech Sumara · QA Engineer",
+  "short_name": "W. Sumara",
+  "description": "QA engineer growing into application security testing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "lang": "en",
+  "background_color": "#02070c",
+  "theme_color": "#02070c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

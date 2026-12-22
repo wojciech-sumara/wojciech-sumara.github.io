@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1123 794" width="1123" height="794">
+  <!-- A blank certificate page (A4, landscape): stands in until the scan of a real certificate is added. -->
+  <rect width="1123" height="794" fill="#ffffff"/>
+  <rect x="34" y="34" width="1055" height="726" fill="none" stroke="#e3e8ee" stroke-width="3"/>
+  <rect x="48" y="48" width="1027" height="698" fill="none" stroke="#eef2f6" stroke-width="1.5"/>
+</svg>

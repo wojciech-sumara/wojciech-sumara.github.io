@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- the mark of the site (the logo in the header): a ring around a glowing core, on the page's dark background -->
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#4fd6ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#4fd6ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#02070c"/>
+  <circle cx="32" cy="32" r="26" fill="url(#glow)"/>
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#4fd6ff" stroke-width="4"/>
+  <circle cx="32" cy="32" r="9" fill="#e8fcff"/>
+</svg>

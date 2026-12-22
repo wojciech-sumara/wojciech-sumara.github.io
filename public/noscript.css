@@ -1,0 +1,75 @@
+/*
+ * A browser without JavaScript: linked from a <noscript> in the <head> of every page (vite.config.ts, pageHead).
+ * The page's text is in its HTML (written while building); the scripts that would reveal, animate and switch it never
+ * run, so what they would show is shown at once, and what cannot work without them is hidden.
+ */
+
+/* sections that fade in while scrolling (src/fx/reveal.ts): shown at once, with their bars and rules drawn */
+.rv {
+  opacity: 1;
+  transform: none;
+}
+.section__rule {
+  transform: scaleX(1);
+}
+.bar__fill {
+  transform: scaleX(var(--v));
+}
+.timeline__node {
+  background: var(--cyan);
+}
+
+/* "Under the hood": the numbers of the latest test run come with the scripts (hidden, not shown as missing); the
+   outlines of the devices, which draw themselves as they scroll in, are drawn at once */
+.tech-stat:has([data-tests-total]),
+.tests-board__gauge,
+.area__count,
+.area__bar {
+  display: none;
+}
+.tests-board {
+  display: block;
+}
+.device__art path {
+  stroke-dashoffset: 0 !important;
+}
+
+/* the header gets its background only once the page is scrolled (src/shell/shell.ts): always, so text scrolling
+   under it stays readable */
+.topbar {
+  border-bottom-color: var(--line);
+}
+.topbar::before {
+  opacity: 1;
+}
+
+/* the 3D core needs the scripts: its still picture instead */
+.hero__canvas {
+  display: none;
+}
+.hero__fallback {
+  display: block;
+}
+
+/* the core's readouts (direction, pulse, clock) and the terminal's screen would stay empty */
+.hud-readout__row[aria-hidden='true'],
+.terminal__body {
+  display: none;
+}
+
+/* what only works with the scripts: the language switch (the page stays in English), the menu button of narrow
+   screens, the terminal's help, the certificate previews, a contact form without Formspree */
+.lang,
+.menu-btn,
+.term-help,
+.cert-btn,
+[data-needs-js] {
+  display: none !important;
+}
+
+/* narrow screens: the menu opens only from its button, so the page is read by scrolling (the footer links remain) */
+@media (max-width: 1179px) {
+  .nav {
+    display: none;
+  }
+}

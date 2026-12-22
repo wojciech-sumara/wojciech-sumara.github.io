@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02070c" />
+    <title>Test report · Wojciech Sumara</title>
+    <meta name="description" content="This site tests itself: results of the automated Playwright tests that run before every deployment." />
+    <link rel="canonical" href="%SITE_URL%report/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wojciech Sumara" />
+    <meta property="og:title" content="Test report · Wojciech Sumara" />
+    <meta property="og:description" content="This site tests itself: Playwright tests on desktop and mobile before every deployment." />
+    <meta property="og:url" content="%SITE_URL%report/" />
+    <meta property="og:image" content="%SITE_URL%og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <canvas class="starfield" data-starfield aria-hidden="true"></canvas>
+    <!--header-->
+
+    <!-- Filled by src/pages/report.ts from results.json (written by e2e/helpers/site_report.py during the tests) -->
+    <main id="main">
+      <div class="page" id="top" data-report></div>
+      <!--noscript-->
+    </main>
+
+    <footer class="footer" data-footer></footer>
+
+    <script type="module" src="/src/pages/report.ts"></script>
+  </body>
+</html>
