@@ -1,7 +1,9 @@
 import logging
 import re
 
-from playwright.sync_api import Locator, Page, Request, expect
+from playwright.sync_api import Page, Request, expect
+
+from helpers.helpers import scroll_to_middle
 
 # scrolls to each section in turn and measures how much wider than the screen the page is there (one call for all:
 # while the 3D core renders on the CPU, every call to the page waits for it)
@@ -17,9 +19,6 @@ _SIDEWAYS_OVERFLOW_JS = """async ids => {
     }
     return result;
 }"""
-# Scrolls an element to the middle of the screen by script. Playwright's scroll_into_view_if_needed first waits for the
-# element to stand still, which a busy WebKit (the 3D core on the same page) may not report in time.
-_SCROLL_TO_JS = "(el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })"
 _TILES_JS = """tiles => tiles.map(a => ({ text: a.innerText.trim(), href: a.getAttribute('href') || '', visible: a.checkVisibility() }))"""
 # where the hero text starts, against the top bar and the core (centre and radius as HoloCore.layout places the core
 # on a narrow screen: centre at 33% of the canvas height, radius min(49% of the width, 30% of the height))
@@ -63,9 +62,6 @@ class HomePage:
         self._learning_done = page.locator("[data-learning]:visible .learn__bar i.is-on")
 
     # ------------------------------------ internal helper utilities ------------------------------------
-    def _scroll_to(self, locator: Locator) -> None:
-        locator.evaluate(_SCROLL_TO_JS)
-
     def _section_head(self, section_id: str):
         return self.page.locator(f"#{section_id} .section__head")
 
@@ -86,7 +82,7 @@ class HomePage:
 
         self.answer_contact_form_with_success()
         self.page.on("request", _on_request)
-        self._scroll_to(self._contact_submit)
+        scroll_to_middle(self._contact_submit)
         self._contact_submit.click()
         # nothing should be sent, so there is no answer to wait for: a request would leave within this time
         self.page.wait_for_timeout(1000)
@@ -127,7 +123,7 @@ class HomePage:
         """Fills in the contact form as given (name, email, message) and clicks "Send"; returns the addresses of the
         requests sent after the click."""
         self._logger.info(f"Submitting the contact form with {message!r}.")
-        self._scroll_to(self._contact_form)
+        scroll_to_middle(self._contact_form)
         for name in _CONTACT_FIELDS:
             self._contact_field(name).fill(message[name])
         return self._click_send_and_record_requests()
@@ -140,7 +136,7 @@ class HomePage:
     def send_contact_message(self, message: dict) -> None:
         """Fills in the contact form (name, email, message) and sends it."""
         self._logger.info(f"Sending a contact message from '{message['name']}'.")
-        self._scroll_to(self._contact_form)
+        scroll_to_middle(self._contact_form)
         self._contact_name.fill(message["name"])
         self._contact_email_field.fill(message["email"])
         self._contact_message.fill(message["message"])
@@ -153,10 +149,10 @@ class HomePage:
 
     def scroll_to_section(self, section_id: str) -> None:
         self._logger.info(f"Scrolling to #{section_id}.")
-        self._scroll_to(self._section_head(section_id))
+        scroll_to_middle(self._section_head(section_id))
 
     def get_contact_e_mail(self) -> str:
-        self._scroll_to(self._contact_e_mail)
+        scroll_to_middle(self._contact_e_mail)
         e_mail = self._contact_e_mail.inner_text().strip()
         self._logger.info(f"The contact e-mail shown on the page: '{e_mail[:3]}…'.")
         return e_mail
@@ -216,9 +212,8 @@ class HomePage:
             self._logger.info(f"Scrolling to #{section_id} and checking that it appears.")
             head = self._section_head(section_id)
             try:
-                # scrolled by the page itself: Playwright's own scrolling would first wait for the heading to stand
-                # still, and it starts moving the moment it is scrolled to (it slides in)
-                head.evaluate("(el) => el.scrollIntoView({ block: 'center' })")
+                # the heading slides in the moment it is scrolled to (helpers.scroll_to_middle)
+                scroll_to_middle(head)
                 expect(head).to_have_class(re.compile(r"\bis-in\b"))
             except AssertionError as e:
                 self._logger.error(f"The section #{section_id} did not appear while scrolling: {e}")
@@ -322,7 +317,7 @@ class HomePage:
         self._logger.info(f'Checking the tiles of the "More" section: {[item["title"][lang] for item in subpages]}.')
         try:
             expect(self._more_tiles).to_have_count(len(subpages))
-            self._more_tiles.first.scroll_into_view_if_needed()
+            scroll_to_middle(self._more_tiles.first)
             for tile, expected in zip(self._more_tiles.evaluate_all(_TILES_JS), subpages, strict=True):
                 title, href = expected["title"][lang], tile["href"]
                 link_out = expected["href"].startswith("http")

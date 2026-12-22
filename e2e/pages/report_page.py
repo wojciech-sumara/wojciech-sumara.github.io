@@ -4,6 +4,8 @@ import re
 
 from playwright.sync_api import Page, Route, expect
 
+from helpers.helpers import scroll_to_middle
+
 # texts of the status line by the state of the run (texts.ts: report.*)
 STATUS_TEXT = {
     "failed": "Some tests failed",
@@ -110,14 +112,14 @@ class ReportPage:
             expect(self._performance_cards).to_have_count(len(pages))
             for test in vitals + weights:
                 card = self._performance_card(test["variant"])
-                card.scroll_into_view_if_needed()
+                scroll_to_middle(card)
                 measured = test["measured"]
                 if "web_vitals" in measured:
                     expect(card).to_contain_text(re.compile(rf"\b{measured['web_vitals']['lcp_ms']}\s*ms\b"))
                     expect(card).to_contain_text(f"{measured['web_vitals']['cls']:.3f}")
                 if "page_weight" in measured:
                     expect(card).to_contain_text(re.compile(rf"\b{measured['page_weight']['total_kb']}\s*KB\b"))
-            self._core_card.scroll_into_view_if_needed()
+            scroll_to_middle(self._core_card)
             for test in core:
                 expect(self._core_card).to_contain_text(str(test["measured"]["core_draws"]["on_screen"]))
         except AssertionError as e:

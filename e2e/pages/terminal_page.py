@@ -2,6 +2,8 @@ import logging
 
 from playwright.sync_api import Page, expect
 
+from helpers.helpers import scroll_to_middle
+
 # elements that can run code or load something: none of them may come out of text typed by a visitor
 _ACTIVE_HTML_JS = """root => {
     const tags = [...root.querySelectorAll('script, img, svg, iframe, frame, object, embed, video, audio, link, style')];
@@ -33,7 +35,7 @@ class TerminalPage:
     # ------------------------------------ actions ------------------------------------
     def scroll_to_terminal(self) -> None:
         self._logger.info("Scrolling to the terminal.")
-        self._terminal.scroll_into_view_if_needed()
+        scroll_to_middle(self._terminal)
 
     def wait_for_prompt(self) -> None:
         """The intro is typed when the terminal comes into view; the prompt appears after it."""

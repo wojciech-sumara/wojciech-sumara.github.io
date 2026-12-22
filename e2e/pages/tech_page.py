@@ -3,6 +3,8 @@ import re
 
 from playwright.sync_api import Page, expect
 
+from helpers.helpers import scroll_to_middle
+
 _TECH_URL_RE = re.compile(r"/tech/(\?.*)?$")
 
 # The brightest particle (alpha 0-255) on the canvas just above the top of each node of the pipeline, where the
@@ -108,20 +110,19 @@ class TechPage:
 
     def scroll_to_pipeline(self) -> None:
         self._logger.info("Scrolling to the pipeline diagram.")
-        self._pipeline.scroll_into_view_if_needed()
+        scroll_to_middle(self._pipeline)
 
     def scroll_to_core(self) -> None:
         self._logger.info("Scrolling to the core.")
-        # by script: the core may still be sliding in (scroll_into_view_if_needed waits for it to stand still)
-        self._core.evaluate("(el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })")
+        scroll_to_middle(self._core)
 
     def scroll_to_tests(self) -> None:
         self._logger.info("Scrolling to the numbers of the tests.")
-        self._tests_board.scroll_into_view_if_needed()
+        scroll_to_middle(self._tests_board)
 
     def follow_missing_address_link(self) -> None:
         self._logger.info("Following the example of a missing address.")
-        self._missing_address_link.scroll_into_view_if_needed()
+        scroll_to_middle(self._missing_address_link)
         self._missing_address_link.click()
         self.page.wait_for_load_state("load")
 

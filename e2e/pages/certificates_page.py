@@ -3,6 +3,8 @@ import re
 
 from playwright.sync_api import Page, expect
 
+from helpers.helpers import scroll_to_middle
+
 
 class CertificatesPage:
     """The "Courses & certificates" section of the home page and the preview window of a certificate."""
@@ -31,7 +33,7 @@ class CertificatesPage:
         title = self.get_card_title(index)
         self._logger.info(f"Opening the preview of certificate {index + 1}: '{title}'.")
         button = self._show_buttons.nth(index)
-        button.scroll_into_view_if_needed()
+        scroll_to_middle(button)
         button.click()
         expect(self._viewer).to_be_visible()
         return title

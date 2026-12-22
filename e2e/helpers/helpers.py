@@ -1,8 +1,11 @@
-"""Small shared utilities: reading the size of a JPEG, PNG or ICO file, comparing addresses, reading the <head> of a page."""
+"""Small shared utilities: reading the size of a JPEG, PNG or ICO file, comparing addresses, reading the <head> of a page,
+scrolling an element into view."""
 
 from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urlparse
+
+from playwright.sync_api import Locator
 
 # JPEG "start of frame" markers: they carry the size of the image (SOF0-SOF15 without DHT, JPG and DAC)
 _SOF_MARKERS = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
@@ -104,3 +107,14 @@ def parse_head(html: str) -> dict[str, Any]:
         "scripts": parser.scripts,
         "base": parser.base,
     }
+
+
+# by the page's own script, at once (the site otherwise scrolls smoothly)
+_SCROLL_TO_MIDDLE_JS = "(el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })"
+
+
+def scroll_to_middle(locator: Locator) -> None:
+    """Scrolls an element to the middle of the screen. Not Playwright's scroll_into_view_if_needed: it first waits for
+    the element to stand still, which an element sliding in as it is revealed, or a WebKit kept busy by the 3D core (on
+    a CI machine without a graphics card), may not report in time."""
+    locator.evaluate(_SCROLL_TO_MIDDLE_JS)
