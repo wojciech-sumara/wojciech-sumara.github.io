@@ -138,6 +138,9 @@ async function startCore(): Promise<void> {
     html.classList.add('no-webgl');
     return;
   }
+  // data-state: starting, then warm once its shaders are compiled (that can hold up the page for a moment;
+  // the system tests wait for it before they click: e2e/pages/home_page.py)
+  canvas.dataset.state = 'starting';
   try {
     const [{ HoloCore }, { initCoreControls }] = await Promise.all([import('./core/HoloCore'), import('./hero/controls')]);
     const core = new HoloCore({
@@ -164,8 +167,12 @@ async function startCore(): Promise<void> {
     window.addEventListener('site:team', (e) => core.setTeam((e as CustomEvent<Team>).detail === 'red'));
     if (currentTeam() === 'red') core.setTeam(true);
     html.classList.add('core-ready');
+    void core.warm.then(() => {
+      canvas.dataset.state = 'warm';
+    });
   } catch (err) {
     console.warn('3D core unavailable, showing the static fallback.', err);
+    delete canvas.dataset.state;
     html.classList.add('no-webgl');
   }
 }

@@ -3,7 +3,7 @@ import re
 
 from playwright.sync_api import Page, Request, expect
 
-from helpers.helpers import scroll_to_middle
+from helpers.helpers import scroll_to_middle, wait_for_core_to_warm_up
 
 # scrolls to each section in turn and measures how much wider than the screen the page is there (one call for all:
 # while the 3D core renders on the CPU, every call to the page waits for it)
@@ -97,6 +97,7 @@ class HomePage:
         self._logger.info(f"Opening the home page: '{address}'.")
         self.page.goto(address)
         self.page.wait_for_load_state("load")
+        wait_for_core_to_warm_up(self.page)
 
     def open_section(self, section_id: str) -> None:
         """Opens the home page through a link to one of its sections, e.g. ./#projects."""
@@ -104,6 +105,7 @@ class HomePage:
         self._logger.info(f"Opening the home page at a section: '{address}'.")
         self.page.goto(address)
         self.page.wait_for_load_state("load")
+        wait_for_core_to_warm_up(self.page)
 
     def use_screen(self, width: int, height: int) -> None:
         self._logger.info(f"Using a screen of {width}x{height} px.")
@@ -113,6 +115,7 @@ class HomePage:
         self._logger.info("Reloading the page.")
         self.page.reload()
         self.page.wait_for_load_state("load")
+        wait_for_core_to_warm_up(self.page)
 
     def submit_empty_contact_form(self) -> list[str]:
         """Clicks "Send" on the empty form; returns the addresses of the requests sent after the click (none expected)."""

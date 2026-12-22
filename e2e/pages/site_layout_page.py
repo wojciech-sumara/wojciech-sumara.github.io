@@ -5,7 +5,7 @@ import re
 from playwright.sync_api import Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from helpers.helpers import same_site
+from helpers.helpers import same_site, wait_for_core_to_warm_up
 
 # a placeholder to fill in: [text in brackets] ("[OK]" and "[*]" are the terminal's own markers)
 _PLACEHOLDER_RE = re.compile(r"\[(?!\*\]|OK\])[^\]\n<\"]{2,80}\]")
@@ -106,6 +106,7 @@ class SiteLayoutPage:
         self._logger.info(f"Opening the page '{address}'.")
         self.page.goto(address)
         self.page.wait_for_load_state("load")
+        wait_for_core_to_warm_up(self.page)
 
     def open_menu(self) -> None:
         """On a phone the menu opens from the menu button; on a desktop it is always in the header."""

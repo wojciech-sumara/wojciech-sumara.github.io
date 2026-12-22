@@ -225,6 +225,8 @@ export class CoreActivation {
   private flow = 0;
   /** HoloCore's camera distance (HoloCore.layout sets it). */
   baseDistance = 10;
+  /** Resolves once the shaders are compiled (below) and the page draws frames again. */
+  readonly warm: Promise<void>;
 
   /** still: reduced motion (no flight, no flow, no wobble; the changes happen at once). */
   constructor(
@@ -271,22 +273,28 @@ export class CoreActivation {
     // lets the browser compile in parallel; everything is visible only while the materials are collected, which
     // happens at once. The scene is drawn into the bloom's render target, not onto the canvas, and that changes
     // the program, so compile with a render target bound too.
-    const compile = () => {
-      const { renderer } = core;
-      const target = new THREE.WebGLRenderTarget(1, 1);
-      const previous = renderer.getRenderTarget();
-      const shown = [this.tower.visible, core.dial.visible];
-      renderer.setRenderTarget(target);
-      this.tower.visible = true;
-      core.dial.visible = true;
-      renderer.compileAsync(core.scene, core.camera).catch(() => undefined);
-      this.tower.visible = shown[0];
-      core.dial.visible = shown[1];
-      renderer.setRenderTarget(previous);
-      target.dispose();
-    };
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(compile, { timeout: 500 });
-    else window.setTimeout(compile, 300); // Safari has no requestIdleCallback
+    // Without KHR_parallel_shader_compile (Safari) compileAsync resolves at once while the browser still compiles,
+    // and its next frame waits for that: on a machine without a graphics card (a test runner) for seconds, the
+    // whole page stands still. So "warm" waits for two more frames: the page draws again.
+    this.warm = new Promise<void>((resolve) => {
+      const compile = () => {
+        const { renderer } = core;
+        const target = new THREE.WebGLRenderTarget(1, 1);
+        const previous = renderer.getRenderTarget();
+        const shown = [this.tower.visible, core.dial.visible];
+        renderer.setRenderTarget(target);
+        this.tower.visible = true;
+        core.dial.visible = true;
+        const compiled = renderer.compileAsync(core.scene, core.camera).catch(() => undefined);
+        this.tower.visible = shown[0];
+        core.dial.visible = shown[1];
+        renderer.setRenderTarget(previous);
+        target.dispose();
+        void compiled.then(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      };
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(compile, { timeout: 500 });
+      else window.setTimeout(compile, 300); // Safari has no requestIdleCallback
+    });
   }
 
   get state(): CoreMode {

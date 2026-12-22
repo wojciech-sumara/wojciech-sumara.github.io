@@ -166,6 +166,11 @@ export class HoloCore {
     this.updateRunning();
   }
 
+  /** Resolves once the shaders are compiled and the page draws frames again (core/activation.ts). */
+  get warm(): Promise<void> {
+    return this.activation.warm;
+  }
+
   /** Powered on: activated (or never in standby). */
   get online(): boolean {
     return this.power.on;

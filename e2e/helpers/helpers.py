@@ -1,11 +1,12 @@
 """Small shared utilities: reading the size of a JPEG, PNG or ICO file, comparing addresses, reading the <head> of a page,
-scrolling an element into view."""
+scrolling an element into view, waiting for the 3D core to warm up."""
 
 from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urlparse
 
-from playwright.sync_api import Locator
+from playwright.sync_api import Locator, Page
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 # JPEG "start of frame" markers: they carry the size of the image (SOF0-SOF15 without DHT, JPG and DAC)
 _SOF_MARKERS = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
@@ -118,3 +119,27 @@ def scroll_to_middle(locator: Locator) -> None:
     the element to stand still, which an element sliding in as it is revealed, or a WebKit kept busy by the 3D core (on
     a CI machine without a graphics card), may not report in time."""
     locator.evaluate(_SCROLL_TO_MIDDLE_JS)
+
+
+# The live 3D core of the home page (its canvas, [data-core]) compiles its shaders soon after the page starts and then
+# sets data-state="warm" (src/main.ts). Nothing to wait for without it: no such canvas (another page), no data-state
+# (JavaScript off) or no WebGL 2 (html.no-webgl: the still picture).
+_CORE_SETTLED_JS = """() => {
+    const state = document.querySelector('[data-core]')?.dataset.state;
+    return !state || state === 'warm' || document.documentElement.classList.contains('no-webgl');
+}"""
+# with a graphics card a fraction of a second; on a CI machine without one WebKit compiles on the processor (shared
+# with the other browsers of the run) and drew no frame for ~14 s
+CORE_WARM_UP_TIMEOUT_MS = 30000
+
+
+def wait_for_core_to_warm_up(page: Page) -> None:
+    """Waits until the 3D core of the home page has compiled its shaders and the page draws frames again (the check
+    runs once a frame). Until then a click, which waits for its element to stand still from one frame to the next,
+    may time out."""
+    if page.evaluate(_CORE_SETTLED_JS):
+        return
+    try:
+        page.wait_for_function(_CORE_SETTLED_JS, timeout=CORE_WARM_UP_TIMEOUT_MS)
+    except PlaywrightTimeoutError as e:
+        raise AssertionError(f"The 3D core did not finish compiling its shaders within {CORE_WARM_UP_TIMEOUT_MS // 1000} s.") from e
