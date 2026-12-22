@@ -1,0 +1,124 @@
+# Checks the test code, runs the unit tests (Vitest), builds the site, tests it with pytest + Playwright
+# (Chromium, WebKit and Firefox) and publishes it to GitHub Pages.
+# The site is published only when the checks and all tests pass; the results of the run go with it (/report/).
+# Besides every push to main, it runs on the 1st of every month: a fresh security.txt expiry date, and the tests run
+# against the newest browsers. GitHub turns that off in a repository with no activity for 60 days
+# (Actions → Test & deploy → "Enable workflow" turns it back on).
+# One-time setup on GitHub: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Test & deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 1 * *' # 05:17 UTC on the 1st of every month (off the full hour, when GitHub is busiest)
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Code checks (ruff, pyright, personal data)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: e2e/requirements*.txt
+      - name: Install the Python packages
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/pip install -r requirements-dev.txt
+      - name: Formatting (ruff format)
+        run: .venv/bin/ruff format --check .
+      - name: Lint (ruff check)
+        run: .venv/bin/ruff check .
+      - name: Types (pyright)
+        run: .venv/bin/pyright
+      - name: No personal data or hidden characters in the repository
+        run: .venv/bin/python ci/check_repo_pii.py
+      - name: Known vulnerabilities in the dependencies (pip-audit, report only)
+        continue-on-error: true
+        run: .venv/bin/pip-audit -r requirements.txt --disable-pip
+
+  test:
+    name: Unit tests, build and test the site (Vitest, pytest + Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Known vulnerabilities in the site's packages (npm audit, report only)
+        continue-on-error: true
+        run: npm audit
+      - name: Unit tests (Vitest)
+        run: npm test
+      - run: npm run build
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: e2e/requirements*.txt
+      - name: Install the Python packages and the browsers (Chromium, WebKit, Firefox)
+        working-directory: e2e
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/python -m playwright install --with-deps chromium webkit firefox
+      # serves dist/ itself, and writes the results to dist/report/results.json for the report page
+      - name: Run the tests
+        working-directory: e2e
+        run: .venv/bin/python -m pytest
+      # alone, one test at a time: nothing else slows down what it measures; adds its tests to the report page
+      - name: Measure the performance
+        working-directory: e2e
+        run: .venv/bin/python -m pytest -m performance -n 0 --html=report-performance.html --junitxml=junit-performance.xml
+      - name: Keep the results of the run (Actions → this run → Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            e2e/report.html
+            e2e/report-performance.html
+            e2e/junit.xml
+            e2e/junit-performance.xml
+            e2e/logs/
+            e2e/screenshots/
+            e2e/traces/
+            e2e/axe-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+      # v5 + include-hidden-files: v4 left out hidden folders, and with them .well-known/security.txt
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          include-hidden-files: true
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [checks, test]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
