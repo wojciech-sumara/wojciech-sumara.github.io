@@ -372,6 +372,9 @@ a {
 .more-menu__item:nth-of-type(4) {
   --stagger: 0.58s;
 }
+.more-menu__item:nth-of-type(5) {
+  --stagger: 0.72s;
+}
 .nav .more-menu__item::after {
   display: none;
 }
@@ -500,7 +503,8 @@ a {
     flex-direction: column;
     justify-content: safe center;
     align-items: center;
-    gap: 1.6rem;
+    /* tighter on a short screen: the whole menu fits on a phone's screen */
+    gap: clamp(0.45rem, 1.5vh, 1.2rem);
     margin: 0;
     padding: 5rem 1rem 2rem;
     overflow-y: auto;
@@ -529,9 +533,10 @@ a {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.2rem;
+    gap: clamp(0.45rem, 1.5vh, 1.2rem);
     width: auto;
-    padding: 1.3rem 2.5rem 0;
+    /* no side padding: on a narrow phone no title wraps (Accessibility statement) */
+    padding: clamp(0.7rem, 2vh, 1.3rem) 0 0;
     border: 0;
     border-top: 1px solid var(--line);
     background: none;
@@ -557,9 +562,11 @@ a {
     text-transform: uppercase;
   }
   .nav .more-menu__item {
+    justify-content: center;
     padding: 0;
     border: 0;
     background: none;
+    text-align: center;
     opacity: 1;
     transform: none;
   }
@@ -568,11 +575,27 @@ a {
     background: none;
   }
   .more-menu__title {
+    justify-content: center;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 1rem;
     font-weight: 400;
     letter-spacing: 0.12em;
+  }
+}
+
+/* A narrow phone (360 px): the name, the language switch and the menu button fit in one line. */
+@media (max-width: 420px) {
+  .topbar {
+    gap: 0.75rem;
+  }
+  .brand {
+    gap: 0.55rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+  }
+  .lang__btn {
+    padding-inline: 0.25rem;
   }
 }
 

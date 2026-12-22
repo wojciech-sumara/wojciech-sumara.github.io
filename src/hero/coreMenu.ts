@@ -1,13 +1,16 @@
 /**
- * The menu around the active core, on wide screens (on a phone the core sits above the text and the header menu
- * is enough; styles/core.css hides it there).
+ * The menu around the active core.
  *
- * Tiles on a ring inside the core's dial, between its fine scale and its outer ring: the sections of the home page
- * on the upper arc, the subpages and the source code ("More" in the header) on the lower left, in amber, both in
- * the header menu's order. The lower right stays free for the HUD readout.
+ * Wide screens: tiles on a ring inside the core's dial, between its fine scale and its outer ring: the sections of
+ * the home page on the upper arc, the subpages and the source code ("More" in the header) on the lower left, in
+ * amber, both in the header menu's order. The lower right stays free for the HUD readout.
  * Pointing at a tile (or focusing it) opens a panel from the core's centre to the left, a fan as on a HUD: the
  * title, two or three sentences and a "Go" link, with HUD read-outs in the fan's corners. A click on a tile goes
  * there at once; on a touch screen the first tap opens the panel, the second one (or "Go") goes there. Esc closes it.
+ *
+ * Narrow screens (a phone: the core above the text): the same tiles all round the core, on its dial's outer ring
+ * (the sections over the top, "More" under the centre), and the panel is a card under the core, projected from its
+ * centre. A panel opened by a tap closes by itself after 5 s (a bar counts them down); a tap on it starts again.
  */
 import type { CoreSpot } from '../core/place';
 import { texts, type TextKey } from '../content/texts';
@@ -61,6 +64,15 @@ const RING = { inner: 0.745, outer: 0.835 };
 const WEDGE = { half: 28, inner: 0.47, outer: 1.6, textFrom: 0.6 };
 /** How long the panel stays after the pointer leaves a tile (time to reach "Go"), or leaves the panel (ms). */
 const LINGER = { tile: 1000, panel: 400, focus: 150 };
+/**
+ * Narrow screens: the two arcs all round the core (sections over the top, "More" under the centre, in degrees as in
+ * GROUPS) and the ring of tiles on the dial's outer ring, where it is longest (core/place.ts leaves room for it).
+ */
+const COMPACT = { arcs: [{ from: -173, to: -7 }, { from: 7, to: 173 }], ring: { inner: 0.85, outer: 0.99 } };
+/** Narrow screens: a panel opened by a tap closes by itself after this long (ms). */
+const AUTO_CLOSE = 5000;
+/** Below this font size (px) the tiles cannot be read (a phone in landscape, its core small): no menu there. */
+const MIN_FONT = 5;
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
@@ -74,6 +86,10 @@ export class CoreMenu {
   private lastPointer = 'mouse';
   /** Touch: was this tile's panel open when the finger came down? */
   private wasOpen = false;
+  /** Narrow screens: the tiles all round the core, the panel a card under it. */
+  private compact = false;
+  /** The wide layout (core beside the text), as in hero.css and core/place.ts. */
+  private readonly wide = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 21/20)');
   private readonly measure = document.createElement('canvas').getContext('2d');
 
   constructor(
@@ -88,7 +104,8 @@ export class CoreMenu {
     this.root.append(this.svg, this.panel);
     host.append(this.root);
 
-    this.panel.addEventListener('pointerenter', () => this.keep());
+    // a tap on the card starts its 5 s again; the mouse keeps it open while it is over it
+    this.panel.addEventListener('pointerenter', (e) => (e.pointerType === 'touch' ? this.closeLater() : this.keep()));
     this.panel.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && this.closeSoon(LINGER.panel));
     this.panel.addEventListener('click', (e) => {
       if ((e.target as Element).closest('a')) this.close();
@@ -133,6 +150,10 @@ export class CoreMenu {
     const cy = spot.y - box.top;
     const R = spot.radius;
     if (R <= 0) return;
+    this.compact = !this.wide.matches;
+    this.root.classList.toggle('core-menu--compact', this.compact);
+    const groups = GROUPS.map((g, i) => (this.compact ? { ...g, ...COMPACT.arcs[i] } : g));
+    const ring = this.compact ? COMPACT.ring : RING;
     this.root.setAttribute('aria-label', say('menu.label'));
     const at = (r: number, deg: number) => `${(cx + r * Math.cos(rad(deg))).toFixed(1)} ${(cy + r * Math.sin(rad(deg))).toFixed(1)}`;
     /** A ring segment from a0 to a1 (clockwise). */
@@ -147,29 +168,30 @@ export class CoreMenu {
         : `M${at(r, a0)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${at(r, a1)}`;
 
     // ---- the tiles: as wide as their labels, the font made smaller where an arc is short
-    const r0 = R * RING.inner;
-    const r1 = R * RING.outer;
+    const r0 = R * ring.inner;
+    const r1 = R * ring.outer;
     const mid = (r0 + r1) / 2;
     const font = getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace';
     const base = Math.min(12, Math.max(9.5, R * 0.032));
     const pad = base * 0.85;
     const gap = 3;
-    const labels = GROUPS.map((g) => g.items.map((item) => say(item.tile).toLocaleUpperCase(lang)));
+    const labels = groups.map((g) => g.items.map((item) => say(item.tile).toLocaleUpperCase(lang)));
     const widthAt = (label: string, size: number) => {
       if (!this.measure) return label.length * size * 0.74;
       this.measure.font = `500 ${size}px ${font}`;
       return this.measure.measureText(label).width + label.length * size * 0.14;
     };
     let size = base;
-    GROUPS.forEach((g, gi) => {
+    groups.forEach((g, gi) => {
       const room = rad(g.to - g.from) * mid - g.items.length * 2 * pad - (g.items.length - 1) * gap;
       const need = labels[gi].reduce((sum, label) => sum + widthAt(label, base), 0);
       size = Math.min(size, (base * room) / need);
     });
+    this.root.classList.toggle('core-menu--off', size < MIN_FONT);
 
     let svg = '';
     let index = 0;
-    GROUPS.forEach((g, gi) => {
+    groups.forEach((g, gi) => {
       const n = g.items.length;
       if (!n) return;
       const widths = labels[gi].map((label) => widthAt(label, size) + 2 * pad);
@@ -207,9 +229,13 @@ export class CoreMenu {
       svg += tiles.join('');
     });
 
-    // ---- the panel: a fan from the core's centre to the left, its text in the widest box that fits in it
+    // ---- the panel: a fan from the core's centre to the left, its text in the widest box that fits in it (on a
+    // narrow screen a card under the core, with the sector meter and the target over its text)
     const count = String(this.items.length).padStart(2, '0');
-    this.panel.innerHTML = this.items
+    const cardHead = `<div class="core-card__head" aria-hidden="true"><span class="core-wedge__target"></span><span class="core-card__led"></span></div>
+      <div class="core-card__meter" aria-hidden="true">${this.items.map((_, i) => `<i class="core-wedge__block" data-b="${i}" style="--b:${i}"></i>`).join('')}</div>`;
+    const cardTimer = '<div class="core-card__timer" aria-hidden="true"><i></i></div>';
+    const items = this.items
       .map((item, k) => {
         const more = k >= SECTIONS.length;
         const kind = item.external ? 'GitHub' : say(more ? GROUPS[1].kind : GROUPS[0].kind);
@@ -222,6 +248,15 @@ export class CoreMenu {
         </div>`;
       })
       .join('');
+    if (this.compact) {
+      this.panel.innerHTML = cardHead + items + cardTimer;
+      svg += this.card(cx, cy, R, box.width);
+      this.svg.innerHTML = svg;
+      this.bindTiles();
+      this.paint();
+      return;
+    }
+    this.panel.innerHTML = items;
     const w0 = R * WEDGE.inner;
     const w1 = Math.min(R * WEDGE.outer, cx - 12);
     const tan = Math.tan(rad(WEDGE.half));
@@ -264,7 +299,12 @@ export class CoreMenu {
         <stop offset="1" stop-color="rgb(4,20,30)" stop-opacity="0.93"/>
       </radialGradient>
     </defs>${svg}`;
+    this.bindTiles();
+    this.paint();
+  }
 
+  /** What the tiles do: point or focus to open their panel, click (or a second tap) to go there. */
+  private bindTiles(): void {
     this.svg.querySelectorAll<SVGAElement>('.core-menu__link').forEach((link) => {
       const k = Number(link.dataset.i);
       link.classList.toggle('is-active', k === this.active);
@@ -273,18 +313,36 @@ export class CoreMenu {
       // (a tap focuses the tile before its click: whether the panel was open is taken before that)
       link.addEventListener('pointerdown', () => (this.wasOpen = this.active === k));
       link.addEventListener('focus', () => this.open(k));
-      link.addEventListener('blur', () => this.closeSoon(LINGER.focus));
+      // (touch: a tap elsewhere closes the panel, or its own 5 s; a tap on the card takes the focus from the tile)
+      link.addEventListener('blur', () => this.lastPointer !== 'touch' && this.closeSoon(LINGER.focus));
       link.addEventListener('click', (e) => {
         // touch: the first tap shows what is there, the second one goes
         if (this.lastPointer === 'touch' && !this.wasOpen) {
           e.preventDefault();
           this.open(k);
+          this.closeLater();
           return;
         }
         this.close();
       });
     });
-    this.paint();
+  }
+
+  /**
+   * Narrow screens: the panel as a card under the core, as wide as the hero's text, with a beam from the core's
+   * centre to the card's top corners. Returns the beam (SVG).
+   */
+  private card(cx: number, cy: number, R: number, width: number): string {
+    const f = (n: number) => n.toFixed(1);
+    const w = Math.min(width - 32, 420);
+    const left = cx - w / 2;
+    const top = cy + R + 6;
+    Object.assign(this.panel.style, { left: `${f(left)}px`, top: `${f(top)}px`, width: `${f(w)}px`, height: '' });
+    const from = `M${f(cx)} ${f(cy + 0.1 * R)}`;
+    return `<g class="core-wedge__fan" style="transform-origin:${f(cx)}px ${f(cy)}px" aria-hidden="true">
+        <path class="core-wedge__beam" d="${from}L${f(left + w)} ${f(top)}H${f(left)}Z"/>
+        <path class="core-wedge__flow" d="${from}L${f(left)} ${f(top)}${from}L${f(left + w)} ${f(top)}"/>
+      </g>`;
   }
 
   /**
@@ -362,8 +420,8 @@ export class CoreMenu {
   /** What in the fan shows the tile pointed at: the lit blocks of the meter, the target. */
   private paint(): void {
     const k = this.active;
-    this.svg.querySelectorAll<SVGRectElement>('.core-wedge__block').forEach((el) => el.classList.toggle('is-lit', Number(el.dataset.b) <= k));
-    const target = this.svg.querySelector('.core-wedge__target');
+    this.root.querySelectorAll<HTMLElement | SVGElement>('.core-wedge__block').forEach((el) => el.classList.toggle('is-lit', Number(el.dataset.b) <= k));
+    const target = this.root.querySelector('.core-wedge__target');
     if (!target || k < 0) return;
     const { href, external } = this.items[k];
     const where = external ? new URL(href).host : href.startsWith('#') ? href : `/${href}`;
@@ -387,8 +445,8 @@ export class CoreMenu {
     this.active = k;
     if (fresh) {
       // the meter fills from empty when the panel opens
-      this.svg.querySelectorAll('.core-wedge__block.is-lit').forEach((el) => el.classList.remove('is-lit'));
-      this.svg.getBoundingClientRect();
+      this.root.querySelectorAll('.core-wedge__block.is-lit').forEach((el) => el.classList.remove('is-lit'));
+      this.root.getBoundingClientRect();
     }
     this.paint();
     this.panel.querySelectorAll<HTMLElement>('.core-wedge__item').forEach((el) => (el.hidden = Number(el.dataset.i) !== k));
@@ -407,8 +465,17 @@ export class CoreMenu {
     this.closing = window.setTimeout(() => this.close(), ms);
   }
 
+  /** A panel opened by a tap: it closes by itself after AUTO_CLOSE, and its bar counts that down from the start. */
+  private closeLater(): void {
+    this.closeSoon(AUTO_CLOSE);
+    this.root.classList.remove('is-timed');
+    this.root.getBoundingClientRect();
+    this.root.classList.add('is-timed');
+  }
+
   private close(): void {
     this.keep();
+    this.root.classList.remove('is-timed');
     if (this.active < 0) return;
     this.active = -1;
     this.root.classList.remove('is-open');

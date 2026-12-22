@@ -72,7 +72,8 @@ python -m pytest --env production       # the live site: https://wojciech-sumara
 | `desktop_only` | runs in the desktop browser only |
 | `cross_browser` | also runs in WebKit (iPhone 15) and Firefox (`cross_browser_devices` in `config/site.yaml`) |
 | `reduced_motion` | the browser asks for reduced motion (no animations to wait for) |
-| `needs_webgl` | needs the live 3D core: skipped, with the reason in the report, where the browser has no WebGL 2 on that machine (Firefox on GitHub's Linux runner has none without a graphics card; the site then shows the still picture of the core) |
+| `phone_only` | runs on the phones only (the touch screens: mobile, and iphone when also `cross_browser`) |
+| `needs_webgl` | needs the live 3D core: does not run in Firefox, which has no WebGL 2 on GitHub's Linux runner (no graphics card; the site then shows the still picture of the core), and is skipped, with the reason in the report, wherever else the browser has no WebGL 2 |
 | `boot_sequence` | the boot sequence plays as on a first visit (every other browser test starts as if it had already played in that tab) |
 | `expects_not_found` | the test opens a missing address on purpose: its 404 does not fail the test |
 | `expects_csp_violation` | the test injects code on purpose: the policy refusing it (a console error) does not fail the test |

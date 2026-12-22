@@ -30,13 +30,14 @@ def test_hero_shows_what_i_am_learning_now(site_test_page):
 @pytest.mark.parametrize(
     "width, height",
     [
+        pytest.param(360, 800, id="phone"),
         pytest.param(375, 667, id="short-phone"),
         pytest.param(360, 640, id="small-phone"),
         pytest.param(740, 360, id="phone-landscape"),
     ],
 )
-def test_hero_text_does_not_cover_the_core_on_a_short_screen(site_test_page, width, height):
-    """On a short screen the hero text starts below the 3D core and below the top bar."""
+def test_hero_text_does_not_cover_the_core_on_a_phone(site_test_page, width, height):
+    """On a phone the hero text starts below the 3D core and below the top bar."""
     home = HomePage(site_test_page)
     home.use_screen(width, height)
     home.open()

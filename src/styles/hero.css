@@ -368,11 +368,13 @@
   }
 }
 
-/* narrow / portrait: core on top, text below */
+/* narrow / portrait: core on top, text below (core/place.ts: NARROW, narrowRadius) */
 @media not all and (min-width: 900px) and (min-aspect-ratio: 21/20) {
   .hero {
+    /* the dial's radius; its centre is under the top bar (4.5rem) by the radius (the ring of menu tiles) */
+    --core-r: min(44vw, 23svh);
     --core-x: 50%;
-    --core-y: 33svh;
+    --core-y: calc(4.5rem + var(--core-r));
     align-items: flex-end;
     /* below the core's screen (when the text makes the hero taller, see .hero__content): the page background */
     background: linear-gradient(to bottom, transparent 100svh, var(--bg) 0);
@@ -383,13 +385,11 @@
     height: 100vh;
     height: 100svh;
   }
-  /* Room for the core above the text: HoloCore.layout puts its centre at 33% of the canvas height, radius
-     min(49% of the width, 30% of the height); the text starts a fifth of the radius below the centre (as it did on a tall phone).
-     On a short screen (an iPhone in Safari, landscape) the text does not fit under the core: the hero grows
-     and the text moves down rather than covering the core or going under the top bar. */
+  /* The text starts under the whole core and under the POWER and AUDIO switches below it (core.css); on a short
+     screen also under the "Activate core" label, which hangs below the centre. Where the text does not fit under
+     the core (a phone in landscape), the hero grows rather than the text covering the core. */
   .hero__content {
-    padding-top: calc(33vh + 0.2 * min(49vw, 30vh));
-    padding-top: calc(33svh + 0.2 * min(49vw, 30svh));
+    padding-top: calc(4.5rem + var(--core-r) + max(var(--core-r) + 2.6rem, 7.75rem));
     padding-bottom: 4.5rem;
   }
   .hero__lead {

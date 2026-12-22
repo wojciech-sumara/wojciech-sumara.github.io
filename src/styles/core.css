@@ -14,8 +14,8 @@
 @media not all and (min-width: 900px) and (min-aspect-ratio: 21/20) {
   .boot {
     --cx: 50vw;
-    --cy: 33vh;
-    --r: 30vh;
+    --cy: calc(4.5rem + min(44vw, 23vh));
+    --r: min(44vw, 23vh);
   }
 }
 .is-booting .boot,
@@ -301,13 +301,6 @@
   font-size: 0.6rem;
   letter-spacing: 0.18em;
 }
-/* narrow screens: the hero text starts right under the core, so the label goes above it */
-@media not all and (min-width: 900px) and (min-aspect-ratio: 21/20) {
-  .core-activate__label {
-    top: auto;
-    bottom: calc(50% + var(--label-gap, 4rem));
-  }
-}
 .core-activate:hover .core-activate__label {
   border-color: var(--cyan);
   background: rgba(10, 30, 41, 0.85);
@@ -378,15 +371,18 @@
   border-color: var(--amber);
   background: rgba(255, 179, 71, 0.16);
 }
-/* narrow screens: a small HUD tag in the top corner of the hero (the text is right under the core there) */
+/* narrow screens: one line right under the core (controls.ts places it), near where the activation's progress
+   label was; it comes in once that label has gone */
 .core-switches {
   position: absolute;
-  top: 5.6rem;
-  right: 1.25rem;
   z-index: 3;
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.4rem 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.35rem 0.8rem;
+  translate: -50% 0;
+  white-space: nowrap;
+  transition: opacity 0.6s var(--ease-out);
   border: 1px solid rgba(var(--cyan-rgb), 0.3);
   background: rgba(2, 7, 12, 0.6);
   color: var(--muted);
@@ -399,9 +395,17 @@
   display: none;
 }
 .core-switches .core-switch {
+  gap: 0.6rem;
   margin: 0;
   padding: 0;
   border: 0;
+}
+.core-switches .hud-readout__value {
+  min-width: 3ch;
+}
+.core-activating .core-switches,
+.core-menu-open .core-switches {
+  opacity: 0;
 }
 @keyframes core-fade-in {
   from {
@@ -508,10 +512,15 @@
   visibility: visible;
   transition-delay: 0s;
 }
+/* narrow screens: its card goes over the POWER and AUDIO switches under the core */
 @media not all and (min-width: 900px) and (min-aspect-ratio: 21/20) {
   .core-menu {
-    display: none;
+    z-index: 4;
   }
+}
+/* where the core is too small for readable tiles (a phone in landscape): the header menu is enough */
+.core-menu--off {
+  display: none;
 }
 .core-menu__svg {
   position: absolute;
@@ -786,6 +795,82 @@
 }
 .core-wedge__item--more .core-wedge__go {
   --tone: 255, 179, 71;
+}
+
+/* narrow screens: the panel is a card under the core (CoreMenu.card), a beam from the core's centre to it */
+.core-wedge__beam {
+  fill: rgba(var(--wedge), 0.07);
+}
+.core-menu--compact .core-wedge {
+  display: block;
+  padding: 0.75rem 1rem 0;
+  border: 1px solid rgba(var(--wedge), 0.5);
+  background: rgba(3, 14, 21, 0.98);
+  box-shadow: 0 0 28px rgba(var(--wedge), 0.14);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  transform: translateY(-12px) scaleY(0.85);
+  transform-origin: top;
+}
+.core-menu--compact.is-open .core-wedge {
+  transform: none;
+}
+.core-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(var(--wedge), 0.9);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+}
+.core-card__led {
+  width: 6px;
+  height: 6px;
+  background: rgb(var(--wedge));
+  animation: core-wedge-blink 1.4s steps(1) infinite;
+}
+.core-card__meter {
+  display: flex;
+  gap: 3px;
+  margin: 0.45rem 0 0.8rem;
+}
+.core-card__meter .core-wedge__block {
+  flex: 1;
+  height: 6px;
+  border: 1px solid rgba(var(--wedge), 0.35);
+  background: rgba(var(--wedge), 0.08);
+  transition: background 0.2s calc(0.12s + var(--b) * 40ms);
+}
+.core-card__meter .core-wedge__block.is-lit {
+  background: rgba(var(--wedge), 0.85);
+}
+.core-menu--compact .core-wedge__text {
+  margin-bottom: 0.75rem;
+}
+/* the 5 s until a panel opened by a tap closes by itself */
+.core-card__timer {
+  height: 2px;
+  margin: 0.85rem -1rem 0;
+  background: rgba(var(--wedge), 0.15);
+}
+.core-card__timer i {
+  display: block;
+  height: 100%;
+  background: rgb(var(--wedge));
+  box-shadow: 0 0 8px rgb(var(--wedge));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.core-menu.is-timed .core-card__timer i {
+  animation: core-card-timer 5s linear forwards;
+}
+@keyframes core-card-timer {
+  from {
+    transform: none;
+  }
+}
+.core-menu:not(.is-open) .core-wedge * {
+  animation-play-state: paused;
 }
 
 /* the hero text steps back under the panel */

@@ -418,7 +418,7 @@ export const tech = {
         },
       },
       {
-        title: { en: 'Accessible', pl: 'Dostępna' },
+        title: { en: 'Accessible', pl: 'Dostępność' },
         text: {
           en: 'Keyboard, screen readers, reduced motion, WCAG 2.2 AA; the accessibility statement shows the latest scans.',
           pl: 'Klawiatura, czytniki ekranu, ograniczony ruch, WCAG 2.2 AA; deklaracja dostępności pokazuje najnowsze skany.',

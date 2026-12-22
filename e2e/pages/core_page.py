@@ -5,6 +5,8 @@ from playwright.sync_api import Page, expect
 
 # the addresses of the tiles around the core, in their order (one call: every call waits while the core renders)
 _TILE_ADDRESSES_JS = """links => links.map(a => a.getAttribute('href') || '')"""
+# a panel opened by a tap closes by itself after 5 s (src/hero/coreMenu.ts: AUTO_CLOSE), and a check under load is late
+_PANEL_CLOSES_WITHIN_MS = 9000
 # records the boot sequence from the very start of every page load (it lasts ~1.5 s: under load it can be over
 # before the page reports "load"): whether it covered the page, and how many lines of its log were typed
 _RECORD_BOOT_JS = """
@@ -104,6 +106,16 @@ class CorePage:
     def point_at_menu_tile(self, href: str) -> None:
         self._logger.info(f"Pointing at the tile '{href}' around the core.")
         self._menu_tile(href).hover()
+
+    def tap_menu_tile(self, href: str) -> None:
+        """A tap with a finger (a touch screen): the first one opens the tile's panel, the second one goes there.
+        Sent as the browser reports a tap to the page, a touch pointerdown and then a click: Playwright's tap() goes
+        through Chromium's gesture detection, which under load takes it for a long press, and that sends no click."""
+        self._logger.info(f"Tapping the tile '{href}' around the core.")
+        tile = self._menu_tile(href)
+        expect(tile).to_be_visible()
+        tile.dispatch_event("pointerdown", {"pointerType": "touch", "isPrimary": True, "bubbles": True})
+        tile.dispatch_event("click")
 
     def focus_menu_tile(self, href: str) -> None:
         self._logger.info(f"Focusing the tile '{href}' around the core (as with the Tab key).")
@@ -265,8 +277,19 @@ class CorePage:
             self._logger.error(f"The panel is still open: {e}")
             raise
 
+    def check_menu_panel_closes_by_itself(self) -> None:
+        """On a phone a panel opened by a tap closes by itself after 5 s (a bar on it counts them down)."""
+        self._logger.info("Checking that the panel of the menu around the core closes by itself.")
+        try:
+            expect(self._menu).to_have_class(re.compile(r"\bis-timed\b"))
+            expect(self._menu).not_to_have_class(re.compile(r"\bis-open\b"), timeout=_PANEL_CLOSES_WITHIN_MS)
+        except AssertionError as e:
+            self._logger.error(f"The panel did not close by itself: {e}")
+            raise
+
     def check_menu_is_not_shown(self) -> None:
-        """On a narrow screen the core sits above the text and has no menu around it (the header menu is enough)."""
+        """Where the core is too small for readable tiles (a phone in landscape), it has no menu around it (the header
+        menu is enough)."""
         self._logger.info("Checking that the core has no menu around it.")
         try:
             expect(self._menu).to_be_hidden()

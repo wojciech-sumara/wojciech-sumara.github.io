@@ -17,8 +17,8 @@ const TITLES_PL: Record<string, string> = {
   // ui
   'The home page shows the name and starts the 3D core.': 'Strona główna pokazuje imię i uruchamia rdzeń 3D.',
   'The hero shows the course I am taking now and how far along I am.': 'Strona główna pokazuje kurs, który teraz robię, i jak daleko w nim jestem.',
-  'On a short screen the hero text starts below the 3D core and below the top bar.':
-    'Na niskim ekranie tekst strony głównej zaczyna się pod rdzeniem 3D i pod górnym paskiem.',
+  'On a phone the hero text starts below the 3D core and below the top bar.':
+    'Na telefonie tekst strony głównej zaczyna się pod rdzeniem 3D i pod górnym paskiem.',
   'Every section of the home page appears while scrolling down.': 'Każda sekcja strony głównej pojawia się podczas przewijania.',
   'No part of the home page is wider than the screen.': 'Żadna część strony głównej nie jest szersza niż ekran.',
   'After a message is sent, the contact form stays locked until the page is reloaded.':
@@ -72,8 +72,12 @@ const TITLES_PL: Record<string, string> = {
   'Pointing at a tile around the core opens a panel describing the section; its "Go" takes the visitor there.':
     'Wskazanie kafelka wokół rdzenia otwiera panel z opisem sekcji; jego „Przejdź” prowadzi do niej.',
   'A focused tile opens its panel as well, and Escape closes it.': 'Kafelek z fokusem też otwiera swój panel, a Escape go zamyka.',
-  'On a narrow screen the core sits above the text without a menu around it (the header menu is enough).':
-    'Na wąskim ekranie rdzeń jest nad tekstem, bez menu wokół (wystarcza menu w nagłówku).',
+  'On a phone a tap on a tile around the core shows its panel under the core, which closes by itself after 5 s.':
+    'Na telefonie stuknięcie kafelka wokół rdzenia pokazuje pod rdzeniem jego panel, który sam znika po 5 s.',
+  'On a phone a second tap on the same tile around the core takes the visitor to its section.':
+    'Na telefonie drugie stuknięcie tego samego kafelka wokół rdzenia przenosi do jego sekcji.',
+  'On a phone in landscape the core is too small for readable tiles: no menu around it (the header menu is enough).':
+    'Na telefonie w poziomie rdzeń jest za mały na czytelne kafelki: nie ma wokół niego menu (wystarcza menu w nagłówku).',
   'Before the first run the test report page explains where the results come from.':
     'Przed pierwszym przebiegiem strona raportu wyjaśnia, skąd biorą się wyniki.',
   'A missing address shows the "Signal lost" page, the requested path and a way back home.':

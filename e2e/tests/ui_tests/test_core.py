@@ -163,12 +163,45 @@ def test_menu_around_core_works_with_the_keyboard(site_test_page):
 
 
 @pytest.mark.reduced_motion
-@pytest.mark.desktop_only
-def test_core_has_no_menu_around_it_on_a_narrow_screen(site_test_page):
-    """On a narrow screen the core sits above the text without a menu around it (the header menu is enough)."""
+@pytest.mark.phone_only
+@pytest.mark.cross_browser
+def test_tap_on_a_tile_around_core_shows_its_panel_for_a_moment(site_test_page):
+    """On a phone a tap on a tile around the core shows its panel under the core, which closes by itself after 5 s."""
     home = HomePage(site_test_page)
     core = CorePage(site_test_page)
-    home.use_screen(390, 844)
+    home.open()
+    core.wait_for_standby()
+    core.activate_core()
+    core.wait_until_online()
+    core.tap_menu_tile(PANEL["href"])
+    core.check_menu_panel_shows(PANEL["title"]["en"])
+    core.check_menu_panel_closes_by_itself()
+
+
+@pytest.mark.reduced_motion
+@pytest.mark.phone_only
+@pytest.mark.cross_browser
+def test_second_tap_on_a_tile_around_core_goes_there(site_test_page):
+    """On a phone a second tap on the same tile around the core takes the visitor to its section."""
+    home = HomePage(site_test_page)
+    core = CorePage(site_test_page)
+    home.open()
+    core.wait_for_standby()
+    core.activate_core()
+    core.wait_until_online()
+    core.tap_menu_tile(PANEL["href"])
+    core.check_menu_panel_shows(PANEL["title"]["en"])
+    core.tap_menu_tile(PANEL["href"])
+    core.check_section_in_view(PANEL["section"])
+
+
+@pytest.mark.reduced_motion
+@pytest.mark.desktop_only
+def test_core_has_no_menu_around_it_on_a_phone_in_landscape(site_test_page):
+    """On a phone in landscape the core is too small for readable tiles: no menu around it (the header menu is enough)."""
+    home = HomePage(site_test_page)
+    core = CorePage(site_test_page)
+    home.use_screen(740, 360)
     home.open()
     core.wait_for_standby()
     core.activate_core()

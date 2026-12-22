@@ -198,14 +198,24 @@ def pytest_unconfigure(config: pytest.Config) -> None:
         server.stop()
 
 
+# Firefox has no WebGL 2 on GitHub's Linux runner (no graphics card): a test of the live 3D core would only ever be
+# skipped there, so it does not run in Firefox at all (it does in Chromium and in WebKit)
+_ENGINE_WITHOUT_WEBGL_ON_CI = "Firefox"
+
+
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
-    """Browser tests run once per device; desktop_only keeps a test to the desktop browser; cross_browser adds the
-    devices of the other browser engines."""
+    """Browser tests run once per device; desktop_only keeps a test to the desktop browser, phone_only to the phones;
+    cross_browser adds the devices of the other browser engines, but not Firefox for a test marked needs_webgl."""
     if "device" in metafunc.fixturenames:
         desktop_only = metafunc.definition.get_closest_marker("desktop_only") is not None
         names = ["desktop"] if desktop_only else load_device_names()
         if metafunc.definition.get_closest_marker("cross_browser"):
             names += load_cross_browser_device_names(desktop_only)
+        devices = load_all_devices()
+        if metafunc.definition.get_closest_marker("phone_only"):
+            names = [name for name in names if not devices[name].startswith("Desktop")]
+        if metafunc.definition.get_closest_marker("needs_webgl"):
+            names = [name for name in names if _ENGINE_WITHOUT_WEBGL_ON_CI not in devices[name]]
         metafunc.parametrize("device", names, indirect=True)
 
 
@@ -248,8 +258,9 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None):
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_call(item: pytest.Item):
-    """A test marked needs_webgl is skipped (not failed) where the browser cannot draw WebGL 2 on this machine:
-    asked of the browser itself on a throwaway canvas, so a site that wrongly gives up on WebGL still fails."""
+    """A test marked needs_webgl is skipped (not failed) where the browser cannot draw WebGL 2 on this machine (a
+    safety net: Firefox, which has none on GitHub's runner, does not run them at all): asked of the browser itself on
+    a throwaway canvas, so a site that wrongly gives up on WebGL still fails."""
     page = getattr(item, "funcargs", {}).get("site_test_page")
     if item.get_closest_marker("needs_webgl") and isinstance(page, Page) and not page.evaluate(_HAS_WEBGL2_JS):
         pytest.skip(_NO_WEBGL_REASON)

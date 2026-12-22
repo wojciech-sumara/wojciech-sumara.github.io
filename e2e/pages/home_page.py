@@ -20,15 +20,18 @@ _SIDEWAYS_OVERFLOW_JS = """async ids => {
     return result;
 }"""
 _TILES_JS = """tiles => tiles.map(a => ({ text: a.innerText.trim(), href: a.getAttribute('href') || '', visible: a.checkVisibility() }))"""
-# where the hero text starts, against the top bar and the core (centre and radius as HoloCore.layout places the core
-# on a narrow screen: centre at 33% of the canvas height, radius min(49% of the width, 30% of the height))
+# where the hero text starts, against the top bar and the core (centre and radius as src/core/place.ts places the
+# core on a narrow screen: radius min(44% of the width, 23% of the height), the core's top 4.5rem from the top of the
+# canvas, its centre a radius below that)
 _HERO_TEXT_AND_CORE_JS = """() => {
     const canvas = document.querySelector('[data-core]').getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const radius = Math.min(canvas.width * 0.44, canvas.height * 0.23);
     return {
         text: document.querySelector('.hero__kicker').getBoundingClientRect().top,
         bar: document.querySelector('.topbar').getBoundingClientRect().bottom,
-        centre: canvas.top + canvas.height * 0.33,
-        radius: Math.min(canvas.width * 0.49, canvas.height * 0.3),
+        centre: canvas.top + 4.5 * rem + radius,
+        radius,
     };
 }"""
 # the fields of the contact form (ids f-<name>, with their error line f-<name>-error)
@@ -181,7 +184,7 @@ class HomePage:
             raise
 
     def check_hero_text_starts_below_the_core(self) -> None:
-        """On a narrow screen the core is on top and the text below: the text starts under the core's centre and
+        """On a narrow screen the core is on top and the text below: the text starts under the core's whole dial and
         under the top bar (on a short screen the hero grows instead of the text covering the core)."""
         self._logger.info("Checking that the hero text starts below the core and the top bar.")
         try:
@@ -192,7 +195,7 @@ class HomePage:
                 f"Hero text at {spots['text']:.0f} px, top bar to {spots['bar']:.0f} px, core centre at {spots['centre']:.0f} px."
             )
             assert spots["text"] >= spots["bar"], f"The hero text starts under the top bar: {spots}"
-            assert spots["text"] >= spots["centre"] + 0.1 * spots["radius"], f"The hero text covers the core: {spots}"
+            assert spots["text"] >= spots["centre"] + spots["radius"], f"The hero text covers the core: {spots}"
         except AssertionError as e:
             self._logger.error(f"The hero text does not clear the core: {e}")
             raise

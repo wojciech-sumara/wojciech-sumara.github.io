@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { corePlace, isWide } from './place';
+import { corePlace, isWide, NARROW } from './place';
 
 describe('isWide', () => {
   it.each([
@@ -17,15 +17,19 @@ describe('isWide', () => {
 
 describe('corePlace', () => {
   it.each([
+    [360, 800],
+    [375, 667],
     [390, 844],
     [412, 915],
     [768, 1024],
-  ])('narrow %i × %i: centred, in the upper part, as wide as fits', (w, h) => {
+  ])('narrow %i × %i: centred, its dial right under the top bar and in the upper half', (w, h) => {
     const spot = corePlace(w, h);
+    const top = h / 2 + spot.y - NARROW.reach * spot.radius;
     expect(spot.x).toBe(0);
-    expect(spot.y).toBeCloseTo(-0.17 * h);
-    expect(spot.radius).toBeLessThanOrEqual(w * 0.49);
-    expect(spot.radius).toBeLessThanOrEqual(h * 0.3);
+    expect(top).toBeCloseTo(NARROW.bar * 16);
+    expect(h / 2 + spot.y + NARROW.reach * spot.radius).toBeLessThan(0.6 * h);
+    expect(spot.radius).toBeLessThanOrEqual(w * 0.44);
+    expect(spot.radius).toBeLessThanOrEqual(h * 0.23);
   });
 
   it.each([
