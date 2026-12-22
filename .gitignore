@@ -1,0 +1,26 @@
+node_modules/
+dist/
+# the latest unit test run (npm test), read by the build
+.vitest/
+
+# Private sources (full CV etc.) - never published
+_private/
+
+# Prototypes to look at before changing the site (npx vite, then /_lab/) - never published
+_lab/
+
+# Python tests (e2e/): virtual environment, caches and the results of a run
+e2e/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+e2e/logs/
+e2e/screenshots/
+e2e/traces/
+e2e/axe-reports/
+e2e/report*.html
+e2e/junit*.xml
+
+.DS_Store
+Thumbs.db
+*.log
