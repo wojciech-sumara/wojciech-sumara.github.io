@@ -1,0 +1,312 @@
+/* ============================================================ terminal (Cybersecurity section, test report) */
+
+.terminal {
+  position: relative;
+  background: rgba(2, 9, 13, 0.94);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.terminal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+.terminal:focus-within {
+  border-color: rgba(var(--cyan-rgb), 0.5);
+  box-shadow: 0 0 28px -8px rgba(var(--cyan-rgb), 0.5);
+}
+.terminal__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: rgba(var(--cyan-rgb), 0.05);
+}
+.terminal__dots {
+  display: flex;
+  gap: 6px;
+}
+.terminal__dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  opacity: 0.75;
+}
+.terminal__dots i:nth-child(1) { background: #ff5f56; }
+.terminal__dots i:nth-child(2) { background: #ffbd2e; }
+.terminal__dots i:nth-child(3) { background: #27c93f; }
+.terminal__title {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+
+.terminal__screen,
+.terminal__body {
+  color: #9fd9ea;
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 1vw, 0.8rem);
+  line-height: 1.75;
+}
+.terminal__body {
+  margin: 0;
+  padding: 1.1rem 1.2rem 1.4rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* the scrolling screen of the interactive terminal; room for the intro, the prompt and the hint */
+.terminal__screen {
+  min-height: calc(9 * 1.75em + 2.5rem);
+  max-height: min(68vh, 30rem);
+  overflow-y: auto;
+  padding: 1.1rem 1.2rem 1.4rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--cyan-rgb), 0.3) transparent;
+  cursor: text;
+}
+.terminal__screen .terminal__body {
+  padding: 0;
+  font-size: inherit;
+}
+.terminal.is-done .terminal__caret {
+  display: none;
+}
+.terminal__log {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.t-cmd { color: #e8fcff; }
+.t-log { color: #7fc6da; }
+.t-ok {
+  color: #7dffb2;
+  text-shadow: 0 0 10px rgba(125, 255, 178, 0.45);
+}
+.t-err,
+.t-bad { color: #ff8a7a; }
+.t-warn { color: var(--amber); }
+.t-dim { color: rgba(159, 217, 234, 0.55); }
+.t-key { color: var(--cyan); }
+.t-ps1 {
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.6);
+}
+.t-link {
+  color: #e8fcff;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--cyan-rgb), 0.5);
+  text-underline-offset: 3px;
+}
+.t-link:hover {
+  color: var(--cyan);
+}
+
+.terminal__caret,
+.terminal__ghost {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% { opacity: 0; }
+}
+
+/* the prompt: "$", a real text field, and a blinking block while the field is empty and not focused */
+.terminal__prompt {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+.terminal__input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #e8fcff;
+  font: inherit;
+  line-height: inherit;
+  caret-color: var(--cyan);
+  outline: none;
+}
+.terminal__ghost {
+  position: absolute;
+  top: 0.32em;
+  left: calc(1ch + 0.6em);
+  pointer-events: none;
+}
+.terminal__input:focus ~ .terminal__ghost,
+.terminal__input:not(:placeholder-shown) ~ .terminal__ghost {
+  display: none;
+}
+.terminal__hint {
+  margin: 0.15rem 0 0;
+  color: rgba(var(--cyan-rgb), 0.5);
+}
+/* phones zoom into text fields smaller than 16px */
+@media (pointer: coarse) {
+  .terminal__input {
+    font-size: 16px;
+  }
+}
+
+/* ------------------------------------------------------------ "i": the list of commands */
+
+.term-help {
+  margin-left: auto;
+}
+.term-help__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(var(--cyan-rgb), 0.55);
+  border-radius: 50%;
+  background: rgba(var(--cyan-rgb), 0.08);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.term-help__btn:hover,
+.term-help.is-open .term-help__btn {
+  background: var(--cyan);
+  color: #01131c;
+  box-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.6);
+}
+/* a ring that pulses until the list has been opened once */
+.term-help:not(.was-seen) .term-help__btn::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  animation: help-ping 2.4s var(--ease-out) infinite;
+}
+@keyframes help-ping {
+  0% { opacity: 0.9; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2); }
+}
+
+.term-help__pop {
+  position: absolute;
+  top: calc(100% + 1px);
+  right: 0.6rem;
+  z-index: 5;
+  width: min(25rem, calc(100% - 1.2rem));
+  /* every command is listed: on a short screen the list scrolls inside */
+  max-height: min(44rem, calc(100svh - 7rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--cyan-rgb), 0.3) transparent;
+  padding: 0.9rem 1rem 0.85rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.35);
+  background: #030c12;
+  box-shadow: 0 20px 50px -14px rgba(0, 0, 0, 0.85), 0 0 26px -10px rgba(var(--cyan-rgb), 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  cursor: default;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  /* closes a moment later: time to move the pointer from the button to the list */
+  transition: opacity 0.2s 0.15s, transform 0.2s 0.15s, visibility 0s 0.35s;
+}
+@media (hover: hover) {
+  .term-help:not(.is-muted):hover .term-help__pop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+.term-help.is-open .term-help__pop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.term-help__title {
+  margin: 0 0 0.6rem;
+  color: var(--cyan);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+/* the second group ("for the curious"): amber, like the red/blue team easter eggs it holds */
+.term-help__title--extra {
+  margin-top: 0.8rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--line);
+  color: var(--amber);
+}
+.term-help__list {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.term-help__list li {
+  display: grid;
+  grid-template-columns: 6.2rem 1fr;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.term-help__cmd {
+  justify-self: start;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid transparent;
+  background: none;
+  color: #e8fcff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+.term-help__cmd code {
+  font: inherit;
+}
+.term-help__cmd:hover,
+.term-help__cmd:focus-visible {
+  border-color: rgba(var(--cyan-rgb), 0.45);
+  background: rgba(var(--cyan-rgb), 0.1);
+  color: var(--cyan);
+}
+.term-help__desc {
+  color: var(--muted);
+}
+.term-help__foot {
+  margin: 0.7rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line);
+  color: rgba(var(--cyan-rgb), 0.65);
+  font-size: 0.68rem;
+}
+
+/* without JavaScript (the <noscript> in the terminal's screen) */
+.terminal__noscript {
+  margin: 0;
+  padding: 1rem 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}

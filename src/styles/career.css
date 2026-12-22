@@ -1,0 +1,531 @@
+/* ============================================================ timeline (Experience, Courses & certificates) */
+
+.timeline {
+  --tl-pad: clamp(2rem, 4vw, 3rem);
+  position: relative;
+  padding-left: var(--tl-pad);
+}
+.timeline__track {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 6px;
+  width: 1px;
+  background: rgba(var(--cyan-rgb), 0.15);
+}
+.timeline__progress {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--cyan), rgba(var(--cyan-rgb), 0.35));
+  box-shadow: 0 0 10px var(--cyan);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+/* glowing head travelling down the line */
+.timeline__track::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--p, 0) * 100%);
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #e8fcff;
+  box-shadow: 0 0 12px 2px var(--cyan);
+}
+.timeline__list {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline__item {
+  position: relative;
+}
+.timeline__node {
+  position: absolute;
+  top: 1.55rem;
+  left: calc(-1 * var(--tl-pad));
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: background 0.5s 0.3s, box-shadow 0.5s 0.3s;
+}
+.timeline__item.is-in .timeline__node {
+  background: var(--cyan);
+  box-shadow: 0 0 0 4px rgba(var(--cyan-rgb), 0.12), 0 0 16px var(--cyan);
+}
+
+.entry {
+  padding: 1.4rem 1.5rem 1.5rem;
+}
+.entry__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem 1rem;
+}
+.entry__title {
+  margin: 0;
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.entry__org {
+  margin: 0.25rem 0 0;
+  color: var(--cyan);
+  font-size: 0.95rem;
+}
+.entry__meta {
+  color: var(--muted);
+}
+.entry__period {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid rgba(255, 179, 71, 0.35);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.entry__points {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: #c3dde8;
+  font-size: 0.95rem;
+}
+.entry__points li {
+  position: relative;
+  padding-left: 1.2rem;
+}
+.entry__points li::before {
+  content: '▹';
+  position: absolute;
+  left: 0;
+  color: var(--cyan);
+}
+.entry__link {
+  margin: 1rem 0 0;
+}
+.entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+}
+
+/* ------------------------------------------------------------ certificate preview */
+
+.cert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.35);
+  background: rgba(var(--cyan-rgb), 0.05);
+  color: var(--cyan);
+  font: 500 0.74rem var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.cert-btn .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.cert-btn:hover,
+.cert-btn:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.12);
+  box-shadow: 0 0 18px rgba(var(--cyan-rgb), 0.2);
+}
+
+html.is-locked {
+  overflow: hidden;
+}
+.cert-viewer {
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  overflow: visible;
+}
+.cert-viewer::backdrop {
+  background: rgba(1, 6, 10, 0.78);
+  backdrop-filter: blur(6px);
+  animation: cert-backdrop 0.35s ease-out both;
+}
+.cert-viewer__frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 2.5vw, 1.6rem);
+  border: 1px solid rgba(var(--cyan-rgb), 0.4);
+  background: linear-gradient(160deg, rgba(8, 26, 36, 0.97), rgba(3, 10, 15, 0.98));
+  box-shadow: 0 0 0 1px rgba(var(--cyan-rgb), 0.08), 0 0 60px rgba(var(--cyan-rgb), 0.16), 0 30px 80px rgba(0, 0, 0, 0.7);
+  /* the projection: a beam line that widens, then unfolds into the window */
+  animation: cert-unfold 0.62s var(--ease-out) both;
+}
+.cert-viewer.is-closing .cert-viewer__frame {
+  animation: cert-fold 0.32s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+.cert-viewer.is-closing::backdrop {
+  animation: cert-backdrop 0.32s ease-in reverse both;
+}
+.cert-viewer__corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--cyan);
+  filter: drop-shadow(0 0 6px rgba(var(--cyan-rgb), 0.7));
+  animation: cert-corner 0.5s var(--ease-out) 0.35s both;
+}
+.cert-viewer__corner--tl { top: -5px; left: -5px; border-width: 2px 0 0 2px; --from: -10px, -10px; }
+.cert-viewer__corner--tr { top: -5px; right: -5px; border-width: 2px 2px 0 0; --from: 10px, -10px; }
+.cert-viewer__corner--bl { bottom: -5px; left: -5px; border-width: 0 0 2px 2px; --from: -10px, 10px; }
+.cert-viewer__corner--br { bottom: -5px; right: -5px; border-width: 0 2px 2px 0; --from: 10px, 10px; }
+.cert-viewer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cert-viewer__kicker {
+  display: flex;
+  gap: 0.8rem;
+  margin: 0 0 0.35rem;
+  color: var(--amber);
+  font: 0.72rem var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.cert-viewer__count {
+  color: var(--muted);
+}
+.cert-viewer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  line-height: 1.2;
+}
+.cert-viewer__issuer {
+  margin: 0.3rem 0 0;
+  color: var(--cyan);
+  font-size: 0.9rem;
+}
+.cert-viewer__icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.3);
+  background: rgba(var(--cyan-rgb), 0.04);
+  color: var(--cyan);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.cert-viewer__icon-btn .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.cert-viewer__icon-btn:hover,
+.cert-viewer__icon-btn:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.12);
+  box-shadow: 0 0 16px rgba(var(--cyan-rgb), 0.25);
+}
+.cert-viewer__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+.cert-viewer__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 15rem);
+  min-height: 8rem;
+  object-fit: contain;
+  box-shadow: 0 0 0 1px rgba(var(--cyan-rgb), 0.25), 0 12px 40px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+}
+/* the scan appears with a flicker and a sweep of light from top to bottom */
+.cert-viewer__stage.is-in .cert-viewer__img {
+  animation: cert-materialize 0.7s ease-out 0.25s both;
+}
+.cert-viewer__scan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  box-shadow: 0 0 18px 4px rgba(var(--cyan-rgb), 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+.cert-viewer__stage.is-in .cert-viewer__scan {
+  animation: cert-scan 0.8s ease-in-out 0.25s both;
+}
+.cert-viewer__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cert-viewer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.4rem;
+  margin: 0 auto;
+}
+.cert-viewer__links .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+@keyframes cert-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cert-unfold {
+  0% {
+    opacity: 0;
+    transform: scale(0.3, 0.004);
+    filter: brightness(2.6);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1, 0.004);
+    filter: brightness(2.6);
+  }
+  72% {
+    transform: scale(1, 1.02);
+    filter: brightness(1.4);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes cert-fold {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1, 0.004);
+    filter: brightness(2.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2, 0.004);
+    filter: brightness(2.4);
+  }
+}
+@keyframes cert-corner {
+  from {
+    opacity: 0;
+    transform: translate(var(--from));
+  }
+}
+@keyframes cert-materialize {
+  0% {
+    opacity: 0;
+    filter: saturate(0) brightness(1.8) blur(3px);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.9;
+    filter: saturate(0.4) brightness(1.3) blur(1px);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes cert-scan {
+  0% {
+    opacity: 0;
+    top: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    top: calc(100% - 3px);
+  }
+}
+
+
+/* ============================================================ cybersecurity */
+
+.security {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+.security__intro {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+}
+.security__info .subhead {
+  margin-top: 2.2rem;
+}
+
+.courses {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course {
+  padding: 0.9rem 1.1rem 1rem;
+}
+.course__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.course__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--cyan);
+}
+.course__status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.course[data-status='progress'] .course__status {
+  color: var(--amber);
+}
+.course[data-status='progress'] .course__status::before {
+  animation: blink 1.2s ease-in-out infinite;
+}
+.course[data-status='planned'] .course__status {
+  color: var(--muted);
+}
+.course__provider {
+  color: var(--muted);
+}
+.course__name {
+  margin: 0.5rem 0 0.8rem;
+  color: var(--text);
+}
+@keyframes blink {
+  50% { opacity: 0.25; }
+}
+
+/* link to the notes page, under the learning path */
+.notes-cta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.6rem;
+  padding: 1rem 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+}
+.notes-cta:hover {
+  border-color: rgba(var(--cyan-rgb), 0.5);
+  box-shadow: 0 14px 40px -18px rgba(var(--cyan-rgb), 0.45);
+}
+.notes-cta__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  color: var(--cyan);
+}
+.notes-cta__icon .icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+.notes-cta__body {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.notes-cta__title {
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.notes-cta__text {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.notes-cta__go {
+  margin-left: auto;
+  color: var(--cyan);
+  transition: transform 0.3s var(--ease-out);
+}
+.notes-cta:hover .notes-cta__go {
+  transform: translateX(4px);
+}
+
+/* the terminal (terminal.css) stays in view while the learning path scrolls past */
+.security .terminal {
+  position: sticky;
+  top: 6rem;
+  z-index: 2; /* its list of commands may reach over the next section */
+}
+
+@media (max-width: 900px) {
+  .security {
+    grid-template-columns: 1fr;
+  }
+  .security .terminal {
+    position: relative;
+    top: 0;
+  }
+}

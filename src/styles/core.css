@@ -1,0 +1,806 @@
+/* The 3D core's companions in the hero: the boot sequence (src/hero/boot.ts), the activation button, the HUD label
+   of the activation, the POWER and AUDIO switches (src/hero/controls.ts) and the menu around the core
+   (src/hero/coreMenu.ts). */
+
+/* ------------------------------------------------------------ boot sequence */
+
+.boot {
+  display: none;
+  /* until boot.ts places it: where core/place.ts puts the core (as --core-x in hero.css) */
+  --cx: min(71vw, max(58vw, var(--pad-x) + min(min(48vw, 50rem) - 2 * var(--pad-x), 34rem) + 0.86 * min(45vh, 29vw)));
+  --cy: 50vh;
+  --r: min(45vh, 29vw);
+}
+@media not all and (min-width: 900px) and (min-aspect-ratio: 21/20) {
+  .boot {
+    --cx: 50vw;
+    --cy: 33vh;
+    --r: 30vh;
+  }
+}
+.is-booting .boot,
+.boot.is-revealing {
+  display: block;
+}
+/* the first screen is dark except for a window onto the core, which boots up behind it */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: radial-gradient(
+    circle at var(--cx) var(--cy),
+    rgba(2, 7, 12, 0.05) 0,
+    rgba(2, 7, 12, 0.5) calc(var(--r) * 0.85),
+    rgba(2, 7, 12, 0.97) calc(var(--r) * 1.45)
+  );
+  /* never stays, even if the script fails (public/boot-gate.js uncovers the page then too) */
+  animation: boot-failsafe 0s linear 6s forwards;
+}
+@keyframes boot-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+/* the page waits under the overlay and starts its own entrance when the scan uncovers it */
+.is-booting .reveal,
+.is-booting .hud-frame span {
+  animation-play-state: paused;
+}
+
+/* four corner brackets fly out from the core to the edges of the screen */
+.boot__frame i {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 0 solid rgba(var(--cyan-rgb), 0.85);
+  filter: drop-shadow(0 0 6px rgba(var(--cyan-rgb), 0.6));
+  animation: boot-corner 0.75s var(--ease-out) 0.05s both;
+}
+.boot__frame i:nth-child(1) {
+  top: 1.25rem;
+  left: 1.25rem;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  --dx: calc(var(--cx) - 1.25rem - 17px);
+  --dy: calc(var(--cy) - 1.25rem - 17px);
+}
+.boot__frame i:nth-child(2) {
+  top: 1.25rem;
+  right: 1.25rem;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  --dx: calc(var(--cx) - 100vw + 1.25rem + 17px);
+  --dy: calc(var(--cy) - 1.25rem - 17px);
+}
+.boot__frame i:nth-child(3) {
+  bottom: 1.25rem;
+  left: 1.25rem;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  --dx: calc(var(--cx) - 1.25rem - 17px);
+  --dy: calc(var(--cy) - 100vh + 1.25rem + 17px);
+}
+.boot__frame i:nth-child(4) {
+  right: 1.25rem;
+  bottom: 1.25rem;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  --dx: calc(var(--cx) - 100vw + 1.25rem + 17px);
+  --dy: calc(var(--cy) - 100vh + 1.25rem + 17px);
+}
+@keyframes boot-corner {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* the system log, typed where the hero text is about to appear */
+.boot__log {
+  position: absolute;
+  top: var(--log-y, 30vh);
+  left: var(--log-x, 8vw);
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 1.1vw, 0.9rem);
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.6);
+  white-space: pre;
+}
+.boot__line:first-child {
+  margin-bottom: 0.4rem;
+  color: var(--text);
+}
+.boot__line:last-child::after {
+  content: '▍';
+  margin-left: 0.25em;
+  animation: boot-blink 0.6s steps(1) infinite;
+}
+@keyframes boot-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* "CORE … STANDBY": a glow flares up in the core and fades to its standby light */
+.boot::before {
+  content: '';
+  position: absolute;
+  top: var(--cy);
+  left: var(--cx);
+  width: calc(var(--r) * 1.3);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--cyan-rgb), 0.45), rgba(var(--cyan-rgb), 0.08) 45%, transparent 68%);
+  opacity: 0;
+  translate: -50% -50%;
+  scale: 0.3;
+}
+.boot.is-igniting::before {
+  animation: boot-ignite 0.9s var(--ease-out) forwards;
+}
+@keyframes boot-ignite {
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+/* a scan line runs down and uncovers the page */
+.boot__scan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--cyan);
+  box-shadow: 0 0 18px 4px rgba(var(--cyan-rgb), 0.55);
+  opacity: 0;
+}
+.boot.is-revealing {
+  pointer-events: none;
+  animation: boot-wipe 0.6s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+}
+.boot.is-revealing .boot__scan {
+  opacity: 1;
+  animation: boot-scan 0.6s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+}
+@keyframes boot-wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@keyframes boot-scan {
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+/* ------------------------------------------------------------ activation button on the core's eye */
+
+.core-activate {
+  position: absolute;
+  top: 50%;
+  left: 71%;
+  z-index: 3;
+  width: var(--size, 120px);
+  height: var(--size, 120px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cyan);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: -50% -50%;
+  transition:
+    opacity 0.6s var(--ease-out),
+    scale 0.6s var(--ease-out),
+    visibility 0s linear 0.6s;
+}
+/* visible at once, without a transition of visibility: even the near-zero one under reduced motion would start it
+   hidden, and the button could not take the focus back after sleep */
+.core-activate.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.9s var(--ease-out),
+    scale 0.6s var(--ease-out);
+}
+.core-activate.is-gone {
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.6;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease-out),
+    scale 0.8s var(--ease-out),
+    visibility 0s linear 0.8s;
+}
+.core-activate__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgba(var(--cyan-rgb), 0.6);
+  border-radius: 50%;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+  animation: core-spin 20s linear infinite;
+}
+/* a ring calls from the eye every 2.5 s */
+.core-activate__ring::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.55);
+  border-radius: 50%;
+  animation: core-call 2.5s var(--ease-out) infinite;
+}
+@keyframes core-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes core-call {
+  from {
+    opacity: 0.85;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+.core-activate:hover .core-activate__ring,
+.core-activate:focus-visible .core-activate__ring {
+  border-style: solid;
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 26px rgba(var(--cyan-rgb), 0.4),
+    inset 0 0 26px rgba(var(--cyan-rgb), 0.3);
+}
+.core-activate__label {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 1rem 0.5rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.4);
+  background: rgba(2, 7, 12, 0.72);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+  translate: -50% 0;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.core-activate__name {
+  color: var(--cyan);
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  text-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.6);
+}
+.core-activate__hint {
+  color: var(--muted);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+}
+/* narrow screens: the hero text starts right under the core, so the label goes above it */
+@media not all and (min-width: 900px) and (min-aspect-ratio: 21/20) {
+  .core-activate__label {
+    top: auto;
+    bottom: calc(50% + var(--label-gap, 4rem));
+  }
+}
+.core-activate:hover .core-activate__label {
+  border-color: var(--cyan);
+  background: rgba(10, 30, 41, 0.85);
+}
+.core-activate:focus-visible {
+  outline: none;
+}
+.core-activate:focus-visible .core-activate__label {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------ POWER and AUDIO switches */
+
+.core-switch {
+  align-items: center;
+  margin-top: 0.2rem;
+  padding: 0.5rem 0 0;
+  border: 0;
+  border-top: 1px dashed rgba(var(--cyan-rgb), 0.22);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+  animation: core-fade-in 0.8s var(--ease-out) 1.4s both;
+}
+.core-switch[hidden] {
+  display: none;
+}
+.core-switch .hud-readout__value {
+  color: #7dffb2;
+  text-shadow: 0 0 8px rgba(125, 255, 178, 0.5);
+}
+.core-switch.is-off .hud-readout__value {
+  color: var(--muted);
+  text-shadow: none;
+}
+.core-switch:hover .hud-readout__label,
+.core-switch:focus-visible .hud-readout__label {
+  color: var(--cyan);
+}
+/* the sleep button: above AUDIO, which then needs no line of its own */
+.core-switch--power + .core-switch {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.core-switch__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.05em 0.55em;
+  border: 1px solid rgba(255, 179, 71, 0.5);
+  color: var(--amber);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.core-switch__chip svg {
+  width: 1em;
+  height: 1em;
+}
+.core-switch--power:hover .core-switch__chip,
+.core-switch--power:focus-visible .core-switch__chip {
+  border-color: var(--amber);
+  background: rgba(255, 179, 71, 0.16);
+}
+/* narrow screens: a small HUD tag in the top corner of the hero (the text is right under the core there) */
+.core-switches {
+  position: absolute;
+  top: 5.6rem;
+  right: 1.25rem;
+  z-index: 3;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.3);
+  background: rgba(2, 7, 12, 0.6);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.core-switches:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.core-switches .core-switch {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+@keyframes core-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ 3D activation */
+
+/* the text steps back while the core activates */
+/* The readout's rows, not the readout: its entrance animation holds its opacity, so it would not fade back */
+.hero__content,
+.hud-readout > * {
+  transition: opacity 0.6s var(--ease-out);
+}
+.core-activating .hero__content,
+.core-activating .hud-readout > * {
+  opacity: 0.12;
+}
+
+/* HUD label under the core: "CORE ACTIVATION 0-100%", then "CORE ONLINE" */
+.core-progress {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.35rem 1.2rem;
+  align-items: baseline;
+  min-width: 15rem;
+  padding: 0.55rem 0.9rem 0.6rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.45);
+  background: rgba(2, 7, 12, 0.6);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0.6rem;
+  transition:
+    opacity 0.5s var(--ease-out),
+    translate 0.5s var(--ease-out);
+}
+.core-progress.is-on {
+  opacity: 1;
+  translate: -50% 0;
+}
+.core-progress::before {
+  /* a corner notch, as on the other HUD panels */
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-top: 2px solid var(--cyan);
+  border-left: 2px solid var(--cyan);
+}
+.core-progress__name {
+  text-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.6);
+}
+.core-progress__name--done,
+.core-progress.is-done .core-progress__name--busy {
+  display: none;
+}
+.core-progress.is-done .core-progress__name--done {
+  display: inline;
+  color: var(--text);
+}
+.core-progress__value {
+  justify-self: end;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.core-progress__bar {
+  grid-column: 1 / -1;
+  height: 2px;
+  background: rgba(var(--cyan-rgb), 0.18);
+}
+.core-progress__bar i {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ------------------------------------------------------------ the menu around the active core (coreMenu.ts) */
+
+.core-menu {
+  /* the panel's colour: cyan for a section, amber for "More" */
+  --wedge: var(--cyan-rgb);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 0.7s;
+}
+.core-menu.is-on {
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media not all and (min-width: 900px) and (min-aspect-ratio: 21/20) {
+  .core-menu {
+    display: none;
+  }
+}
+.core-menu__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* the tiles come in one after another, turning into place around the core */
+.core-menu__item {
+  opacity: 0;
+  transform: rotate(-9deg) scale(0.97);
+  transition:
+    opacity 0.3s,
+    transform 0.6s var(--ease-out);
+}
+.core-menu.is-on .core-menu__item {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--d);
+}
+.core-menu__guide {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.core-menu.is-on .core-menu__guide {
+  opacity: 1;
+  transition-delay: 0.6s;
+}
+
+.core-menu__link {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  --tone: var(--cyan-rgb);
+}
+.core-menu__link--more {
+  --tone: 255, 179, 71;
+}
+.core-menu__tile {
+  fill: rgba(var(--tone), 0.07);
+  stroke: rgba(var(--tone), 0.42);
+  stroke-width: 1;
+  transition:
+    fill 0.2s,
+    stroke 0.2s;
+}
+.core-menu__label {
+  fill: rgba(217, 242, 251, 0.84);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  pointer-events: none;
+  transition: fill 0.2s;
+}
+.core-menu__link--more .core-menu__label {
+  fill: rgba(255, 222, 176, 0.88);
+}
+.core-menu__link:hover .core-menu__tile,
+.core-menu__link.is-active .core-menu__tile {
+  fill: rgba(var(--tone), 0.26);
+  stroke: rgb(var(--tone));
+}
+.core-menu__link:hover .core-menu__label,
+.core-menu__link.is-active .core-menu__label {
+  fill: #fff;
+}
+/* the focus ring takes the tile's shape, not a box around it */
+.core-menu .core-menu__link:focus-visible {
+  outline: none;
+}
+.core-menu__link:focus-visible .core-menu__tile {
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(var(--tone), 0.9));
+}
+.core-menu__guide {
+  fill: none;
+  stroke: rgba(var(--cyan-rgb), 0.35);
+  stroke-width: 1;
+}
+.core-menu__guide--more {
+  stroke: rgba(255, 179, 71, 0.4);
+}
+
+/* the panel: a fan from the core's centre to the left, the text in its wide part */
+.core-wedge__fan {
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 0.2s,
+    transform 0.45s var(--ease-out);
+}
+.core-menu.is-open .core-wedge__fan {
+  opacity: 1;
+  transform: none;
+}
+.core-menu.is-more {
+  --wedge: 255, 179, 71;
+}
+.core-wedge__shape {
+  fill: url(#core-wedge-fill);
+  stroke: rgba(var(--wedge), 0.55);
+  stroke-width: 1;
+}
+.core-menu.is-open .core-wedge__shape {
+  pointer-events: visiblePainted;
+}
+.core-wedge__lines,
+.core-wedge__ticks {
+  fill: none;
+  stroke: rgba(var(--wedge), 0.4);
+  stroke-width: 1;
+}
+.core-wedge__lines {
+  stroke-dasharray: 3 5;
+}
+.core-wedge__ticks {
+  stroke: rgba(var(--wedge), 0.7);
+}
+
+/* the fan's corners (CoreMenu.decor): above, the sector meter, the target and stepped lines; below, a signal */
+.core-wedge__flow {
+  fill: none;
+  stroke: rgba(var(--wedge), 0.9);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 18;
+  animation: core-wedge-flow 1.1s linear infinite;
+}
+@keyframes core-wedge-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.core-wedge__block {
+  fill: rgba(var(--wedge), 0.08);
+  stroke: rgba(var(--wedge), 0.35);
+  stroke-width: 1;
+  transition: fill 0.2s calc(0.12s + var(--b) * 40ms);
+}
+.core-wedge__block.is-lit {
+  fill: rgba(var(--wedge), 0.85);
+}
+.core-wedge__target,
+.core-wedge__label {
+  fill: rgba(var(--wedge), 0.9);
+  font-family: var(--font-mono);
+  letter-spacing: 0.18em;
+}
+.core-wedge__label {
+  fill: rgba(var(--wedge), 0.55);
+}
+.core-wedge__led {
+  fill: rgb(var(--wedge));
+  animation: core-wedge-blink 1.4s steps(1) infinite;
+}
+@keyframes core-wedge-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+.core-wedge__step {
+  stroke: rgba(var(--wedge), 0.13);
+  stroke-width: 1;
+}
+.core-wedge__step--hi {
+  stroke: rgba(var(--wedge), 0.65);
+  animation: core-wedge-step 2.6s ease-in-out calc(var(--i) * -0.16s) infinite;
+}
+@keyframes core-wedge-step {
+  50% {
+    opacity: 0.25;
+  }
+}
+.core-wedge__bar {
+  fill: rgba(var(--wedge), 0.5);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: core-wedge-bar var(--t) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes core-wedge-bar {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+.core-wedge__wave {
+  fill: none;
+  stroke: rgba(var(--wedge), 0.8);
+  stroke-width: 1.2;
+  animation: core-wedge-wave 1.5s linear infinite;
+}
+@keyframes core-wedge-wave {
+  to {
+    transform: translateX(var(--p));
+  }
+}
+/* nothing runs while the panel is closed */
+.core-menu:not(.is-open) .core-wedge__fan * {
+  animation-play-state: paused;
+}
+
+.core-wedge {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  transform: translateX(16px);
+  transition:
+    opacity 0.18s,
+    transform 0.35s var(--ease-out);
+}
+.core-menu.is-open .core-wedge {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.1s;
+}
+.core-wedge__item {
+  animation: core-wedge-swap 0.25s var(--ease-out);
+}
+@keyframes core-wedge-swap {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+.core-wedge__kicker {
+  margin: 0 0 0.45rem;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.core-wedge__title {
+  margin: 0 0 0.55rem;
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.35vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+.core-wedge__text {
+  margin: 0 0 0.9rem;
+  color: var(--text);
+  font-size: clamp(0.82rem, 0.85vw, 0.95rem);
+  line-height: 1.5;
+}
+.core-wedge__go {
+  --tone: var(--cyan-rgb);
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(var(--tone), 0.6);
+  background: rgba(var(--tone), 0.1);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  transition: background 0.2s;
+}
+.core-wedge__go:hover {
+  background: rgba(var(--tone), 0.28);
+}
+.core-wedge__item--more .core-wedge__kicker {
+  color: var(--amber);
+}
+.core-wedge__item--more .core-wedge__go {
+  --tone: 255, 179, 71;
+}
+
+/* the hero text steps back under the panel */
+.core-menu-open .hero__content {
+  opacity: 0.1;
+  transition-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .core-menu__item,
+  .core-wedge__fan,
+  .core-wedge,
+  .core-wedge__item,
+  .core-wedge__fan * {
+    transform: none !important;
+    animation: none !important;
+  }
+}

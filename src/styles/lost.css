@@ -1,0 +1,189 @@
+/* ============================================================ 404: signal lost */
+
+.lost {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  max-width: 1200px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 7rem var(--pad-x) 4rem;
+}
+
+/* radar: rings, cross, a sweeping beam and two echoes that light up as the beam passes */
+.lost__radar {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(var(--cyan-rgb), 0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--cyan-rgb), 0.08), transparent 70%);
+  box-shadow: 0 0 60px -10px rgba(var(--cyan-rgb), 0.25), inset 0 0 40px rgba(var(--cyan-rgb), 0.08);
+}
+.lost__grid {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 32.8%, rgba(var(--cyan-rgb), 0.22) 33%, transparent 33.4%),
+    radial-gradient(circle, transparent 65.8%, rgba(var(--cyan-rgb), 0.22) 66%, transparent 66.4%),
+    linear-gradient(rgba(var(--cyan-rgb), 0.18), rgba(var(--cyan-rgb), 0.18)) center / 100% 1px no-repeat,
+    linear-gradient(rgba(var(--cyan-rgb), 0.18), rgba(var(--cyan-rgb), 0.18)) center / 1px 100% no-repeat;
+}
+/* the beam turns clockwise; its fading trail lies behind it */
+.lost__sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 68%, rgba(var(--cyan-rgb), 0.08) 86%, rgba(var(--cyan-rgb), 0.5) 100%);
+  animation: radar 4s linear infinite;
+}
+@keyframes radar {
+  to { transform: rotate(360deg); }
+}
+.lost__blip {
+  position: absolute;
+  top: 30%;
+  left: 64%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 14px var(--amber);
+  opacity: 0;
+  /* lights up when the beam reaches it (35° of 360° → 10% of the turn) */
+  animation: blip 4s linear infinite;
+}
+.lost__blip--far {
+  top: 74%;
+  left: 31%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  /* at 220° of the turn */
+  animation-delay: calc(4s * 0.61 - 4s * 0.1);
+}
+@keyframes blip {
+  0%, 9% { opacity: 0; transform: scale(0.6); }
+  10% { opacity: 1; transform: scale(1.5); }
+  30% { opacity: 0.6; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(0.8); }
+}
+
+.lost__code {
+  margin: 0;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.lost__title {
+  position: relative;
+  margin: 0.6rem 0 1.1rem;
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8vw, 5.4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 0 34px rgba(var(--cyan-rgb), 0.35);
+}
+/* glitch: two shifted copies of the title flicker now and then */
+.lost__title::before,
+.lost__title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(0 0 100% 0);
+}
+.lost__title::before {
+  color: var(--cyan);
+  animation: glitch-a 3.4s steps(1) infinite;
+}
+.lost__title::after {
+  color: #ff4d5e;
+  animation: glitch-b 2.9s steps(1) infinite 0.4s;
+}
+@keyframes glitch-a {
+  0%, 84%, 100% { transform: none; clip-path: inset(0 0 100% 0); }
+  86% { transform: translate(-4px, -1px); clip-path: inset(8% 0 58% 0); }
+  89% { transform: translate(3px, 1px); clip-path: inset(46% 0 28% 0); }
+  92% { transform: translate(-2px, 0); clip-path: inset(72% 0 4% 0); }
+}
+@keyframes glitch-b {
+  0%, 80%, 100% { transform: none; clip-path: inset(0 0 100% 0); }
+  82% { transform: translate(4px, 1px); clip-path: inset(60% 0 12% 0); }
+  85% { transform: translate(-3px, 0); clip-path: inset(18% 0 50% 0); }
+  88% { transform: translate(2px, -1px); clip-path: inset(36% 0 36% 0); }
+}
+.lost__lead {
+  max-width: 34rem;
+  margin: 0;
+  color: #c3dde8;
+  font-size: clamp(1.02rem, 1.4vw, 1.12rem);
+}
+.lost__log {
+  margin: 1.6rem 0 0;
+  padding: 0.9rem 1rem;
+  border-left: 1px solid var(--line);
+  background: linear-gradient(90deg, rgba(var(--cyan-rgb), 0.06), transparent);
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 1vw, 0.78rem);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.lost__line {
+  opacity: 0;
+  animation: line-in 0.4s var(--ease-out) forwards;
+  animation-delay: calc(0.6s + var(--i) * 0.45s);
+}
+@keyframes line-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.t-cmd { color: #e8fcff; }
+.t-log { color: #7fc6da; }
+.t-ok { color: #7dffb2; }
+.t-err { color: #ff8a7a; }
+.lost__path,
+.lost__suggest {
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.lost__path code {
+  color: var(--amber);
+  overflow-wrap: anywhere;
+}
+.lost__suggest {
+  margin-top: 0.5rem;
+}
+.lost__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 860px) {
+  .lost {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 2rem;
+    padding-top: 6.5rem;
+  }
+  .lost__radar {
+    width: min(62vw, 260px);
+  }
+}

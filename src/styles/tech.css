@@ -1,0 +1,1009 @@
+/* ============================================================ "Under the hood" (tech/) */
+
+/* the numbers under the lead */
+.tech-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 2.4rem;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .tech-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.tech-stat {
+  position: relative;
+  overflow: hidden;
+}
+/* a light that runs down the line of each number once it is in */
+.tech-stat::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 1px;
+  height: 40%;
+  background: linear-gradient(transparent, var(--cyan), transparent);
+  box-shadow: 0 0 8px var(--cyan);
+  opacity: 0;
+}
+.tech-stat.is-in::after {
+  animation: stat-run 1.6s var(--ease-out) calc(var(--d, 0ms) + 0.3s);
+}
+@keyframes stat-run {
+  from {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(260%);
+  }
+}
+
+/* contents */
+.tech-toc {
+  margin: 0 0 1rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px dashed rgba(var(--cyan-rgb), 0.22);
+}
+.tech-toc__title {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.tech-toc__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tech-toc__list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.22);
+  color: var(--text);
+  font-size: 0.86rem;
+  text-decoration: none;
+  transition: border-color 0.25s, background 0.25s, color 0.25s;
+}
+.tech-toc__list a:hover,
+.tech-toc__list a:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.08);
+  color: #f2fcff;
+}
+.tech-toc__n {
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+/* a part of the page */
+.tech-part {
+  padding-top: clamp(4rem, 9vw, 6.5rem);
+  scroll-margin-top: 3.5rem;
+}
+.tech-part__lead {
+  max-width: 50rem;
+  margin: 0 0 1.8rem;
+  color: #c3dde8;
+  line-height: 1.7;
+}
+.tech-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tech-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tech-list li {
+  position: relative;
+  padding-left: 1.6rem;
+  line-height: 1.65;
+}
+.tech-list li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0.1rem;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--cyan);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.6);
+}
+.tech-split {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+@media (min-width: 860px) {
+  .tech-split {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.7fr);
+    gap: 3rem;
+  }
+  .tech-split--single {
+    grid-template-columns: minmax(0, 50rem);
+  }
+}
+.tech-split + .tech-cards {
+  margin-top: 2rem;
+}
+
+/* ------------------------------------------------------------ tiles */
+.tech-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tech-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.25rem 1.3rem 1.2rem;
+  overflow: hidden;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+/* the reveal sets transform: none: keep the tilt once it is in */
+.tech-card.rv.is-in {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    opacity 0.9s var(--ease-out) var(--d, 0ms),
+    transform 0.6s var(--ease-out),
+    border-color 0.3s;
+}
+.tech-card.is-tilting {
+  transition: transform 0.08s linear, border-color 0.3s;
+}
+.tech-card:hover {
+  border-color: rgba(var(--cyan-rgb), 0.45);
+}
+.tech-card__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--cyan-rgb), 0.15), transparent 45%);
+  transition: opacity 0.3s;
+}
+.tech-card:hover .tech-card__glare {
+  opacity: 1;
+}
+/* a scan line sweeps each tile once, as it comes in */
+.tech-card__scan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  box-shadow: 0 0 12px var(--cyan);
+  opacity: 0;
+}
+.tech-card.is-in .tech-card__scan {
+  animation: card-scan 1.3s var(--ease-out) calc(var(--d, 0ms) + 0.25s);
+}
+@keyframes card-scan {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(160px);
+  }
+}
+.tech-card__title {
+  margin: 0;
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.tech-card__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+.tech-card__tag {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.3);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* security: numbered layers */
+.tech-cards--layers {
+  counter-reset: layer;
+}
+.tech-cards--layers .tech-card {
+  counter-increment: layer;
+  padding-top: 2.2rem;
+}
+.tech-cards--layers .tech-card::after {
+  content: 'L' counter(layer);
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  color: rgba(var(--cyan-rgb), 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+}
+
+/* ------------------------------------------------------------ the pipeline */
+.pipeline {
+  position: relative;
+  margin-top: 2.6rem;
+}
+/* the particles gather from around the diagram: the canvas reaches past it, but never past the page's margin (a
+   phone would widen the page for it) */
+.pipeline__canvas {
+  --bleed: min(44px, var(--pad-x));
+  position: absolute;
+  inset: -44px calc(-1 * var(--bleed));
+  width: calc(100% + 2 * var(--bleed));
+  height: calc(100% + 88px);
+  pointer-events: none;
+}
+.pipeline__stages {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pipeline__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.1rem;
+}
+.pipeline__node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 32, 44, 0.96) 58%, rgba(4, 12, 18, 0.96));
+  box-shadow: 0 0 18px rgba(var(--cyan-rgb), 0.22), inset 0 0 14px rgba(var(--cyan-rgb), 0.16);
+  color: var(--cyan);
+}
+.pipeline__node .icon {
+  width: 26px;
+  height: 26px;
+}
+.pipeline__node path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.pipeline__body {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.55rem;
+}
+.pipeline__step {
+  color: rgba(var(--cyan-rgb), 0.7);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+}
+.pipeline__name {
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pipeline__detail {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+/* the links, drawn by CSS when there are no particles (no JavaScript, reduced motion): down the column */
+.pipeline__stage:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 71px;
+  left: 31.5px;
+  width: 1px;
+  height: calc(100% + 1.5rem - 78px);
+  background: linear-gradient(var(--cyan), rgba(var(--cyan-rgb), 0.3));
+  box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.7);
+}
+/* wide screens: one row, left to right */
+@media (min-width: 960px) {
+  .pipeline__stages {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .pipeline__stage {
+    grid-template-columns: none;
+    align-content: start;
+    justify-items: center;
+    gap: 0.9rem;
+    text-align: center;
+  }
+  .pipeline__body {
+    padding-top: 0;
+  }
+  .pipeline__stage:not(:last-child)::after {
+    top: 31.5px;
+    left: calc(50% + 39px);
+    width: calc(100% + 0.6rem - 78px);
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), rgba(var(--cyan-rgb), 0.3));
+  }
+}
+
+/* with particles: they draw the rings and the links; each stage appears once its node has gathered */
+.pipeline[data-state]:not([data-state='static']) .pipeline__stage::after {
+  display: none;
+}
+.pipeline[data-state]:not([data-state='static']) .pipeline__node {
+  border-color: transparent;
+  box-shadow: none;
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 0.5s,
+    transform 0.8s var(--ease-out),
+    box-shadow 0.6s;
+}
+.pipeline[data-state]:not([data-state='static']) .pipeline__node path {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.1s var(--ease-out) 0.15s;
+}
+.pipeline[data-state]:not([data-state='static']) .pipeline__body {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.6s var(--ease-out) 0.1s,
+    transform 0.8s var(--ease-out) 0.1s;
+}
+.pipeline[data-state]:not([data-state='static']) .is-built .pipeline__node {
+  opacity: 1;
+  transform: none;
+  box-shadow: inset 0 0 16px rgba(var(--cyan-rgb), 0.2);
+}
+.pipeline[data-state]:not([data-state='static']) .is-built .pipeline__node path {
+  stroke-dashoffset: 0;
+}
+.pipeline[data-state]:not([data-state='static']) .is-built .pipeline__body {
+  opacity: 1;
+  transform: none;
+}
+/* a data packet passes a stage */
+.pipeline__stage.is-hit .pipeline__node {
+  animation: node-hit 0.75s var(--ease-out);
+}
+.pipeline__stage.is-hit .pipeline__name {
+  animation: name-hit 0.75s var(--ease-out);
+}
+@keyframes node-hit {
+  25% {
+    color: #ffffff;
+    box-shadow: 0 0 26px rgba(var(--cyan-rgb), 0.75), inset 0 0 22px rgba(var(--cyan-rgb), 0.55);
+    transform: scale(1.08);
+  }
+}
+@keyframes name-hit {
+  25% {
+    color: var(--cyan);
+    text-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.8);
+  }
+}
+
+/* ------------------------------------------------------------ the core, in miniature: particles on a canvas
+   (src/tech/miniCore.ts); without JavaScript the CSS version below */
+.mini-core {
+  position: relative;
+  justify-self: center;
+  width: min(320px, 78vw);
+  aspect-ratio: 1;
+  perspective: 700px;
+}
+/* it reaches above the core, so the particles are seen falling from higher up */
+.mini-core__canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 150%;
+  pointer-events: none;
+}
+.mini-core.is-live > span {
+  display: none;
+}
+.mini-core > span {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+}
+.mini-core__halo {
+  background: radial-gradient(circle, rgba(var(--cyan-rgb), 0.28), transparent 62%);
+  animation: core-beat 5s ease-out infinite;
+}
+.mini-core__ring {
+  border: 2px solid rgba(var(--cyan-rgb), 0.7);
+  box-shadow: 0 0 14px rgba(var(--cyan-rgb), 0.45), inset 0 0 14px rgba(var(--cyan-rgb), 0.25);
+}
+.mini-core__ring--a {
+  width: 92%;
+  height: 92%;
+  border-style: dashed;
+  animation: ring-a 18s linear infinite;
+}
+.mini-core__ring--b {
+  width: 76%;
+  height: 76%;
+  border-color: rgba(var(--cyan-rgb), 0.45) rgba(var(--cyan-rgb), 0.9);
+  animation: ring-b 13s linear infinite;
+}
+.mini-core__ring--c {
+  width: 60%;
+  height: 60%;
+  border-width: 1px;
+  border-style: dotted;
+  animation: ring-c 15s linear infinite reverse;
+}
+.mini-core__dial {
+  width: 44%;
+  height: 44%;
+  background: repeating-conic-gradient(rgba(var(--cyan-rgb), 0.55) 0 2deg, transparent 2deg 10deg);
+  mask: radial-gradient(circle, transparent 62%, #000 63% 70%, transparent 71%);
+  animation: spin 20s linear infinite;
+}
+/* a glass eye: clear inside, a bright rim, a highlight */
+.mini-core__eye {
+  width: 24%;
+  height: 24%;
+  background:
+    radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.6), transparent 22%),
+    radial-gradient(circle, rgba(var(--cyan-rgb), 0.04) 50%, rgba(var(--cyan-rgb), 0.3) 86%, rgba(var(--cyan-rgb), 0.85) 97%, transparent 100%);
+  box-shadow: 0 0 22px rgba(var(--cyan-rgb), 0.45);
+  animation: eye-beat 5s ease-out infinite;
+}
+/* the rings tumble like a gyroscope: each turns around two or three axes, all the way round */
+@keyframes ring-a {
+  from {
+    transform: rotateX(68deg) rotateY(0deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(428deg) rotateY(360deg) rotateZ(360deg);
+  }
+}
+@keyframes ring-b {
+  from {
+    transform: rotateX(0deg) rotateY(64deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(360deg) rotateY(424deg) rotateZ(360deg);
+  }
+}
+@keyframes ring-c {
+  from {
+    transform: rotateX(40deg) rotateY(-40deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(400deg) rotateY(-400deg) rotateZ(360deg);
+  }
+}
+/* the heartbeat: once every five seconds, like the real core */
+@keyframes core-beat {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  20% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+}
+@keyframes eye-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  6% {
+    transform: scale(1.18);
+  }
+  20% {
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------------------------------------ tests */
+.tests-board {
+  display: grid;
+  gap: 1.2rem;
+}
+@media (min-width: 860px) {
+  .tests-board {
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.tests-board__gauge {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.6rem 1.2rem 1.3rem;
+  text-align: center;
+}
+.gauge {
+  position: relative;
+  width: 180px;
+  aspect-ratio: 1;
+}
+.gauge__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gauge__track,
+.gauge__fill,
+.gauge__ticks {
+  fill: none;
+}
+.gauge__track {
+  stroke: rgba(var(--cyan-rgb), 0.14);
+  stroke-width: 6;
+}
+.gauge__ticks {
+  stroke: rgba(var(--cyan-rgb), 0.5);
+  stroke-width: 1.5;
+}
+.gauge__fill {
+  stroke: #7dffb2;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--p, 0) * 100);
+  filter: drop-shadow(0 0 6px rgba(125, 255, 178, 0.6));
+  transition: stroke-dashoffset 1.9s var(--ease-out);
+}
+.tests-board.is-failed .gauge__fill {
+  stroke: #ff8a7a;
+  filter: drop-shadow(0 0 6px rgba(255, 138, 122, 0.6));
+}
+.gauge__value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 70px;
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(var(--cyan-rgb), 0.45);
+}
+.gauge__total {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.gauge__label {
+  margin: 0;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.tests-board__meta {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+.tests-board__areas {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.area {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.95rem 1.1rem;
+  border-left: 1px solid rgba(var(--cyan-rgb), 0.35);
+  background: linear-gradient(90deg, rgba(var(--cyan-rgb), 0.06), transparent 70%);
+}
+.area__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.area__name {
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.area__count {
+  color: #7dffb2;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.area.is-failed .area__count {
+  color: #ff8a7a;
+}
+.area.is-failed .bar__fill {
+  background: linear-gradient(90deg, rgba(255, 138, 122, 0.35), #ff8a7a);
+  box-shadow: 0 0 10px #ff8a7a;
+}
+.area__text {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.unit-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem 1.4rem;
+  margin-top: 1.2rem;
+  padding: 1.1rem 1.3rem;
+}
+.unit-strip__value {
+  padding-right: 1.4rem;
+  border-right: 1px dashed rgba(var(--cyan-rgb), 0.25);
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-shadow: 0 0 20px rgba(var(--cyan-rgb), 0.45);
+}
+.unit-strip__body {
+  display: grid;
+  gap: 0.2rem;
+}
+.unit-strip__name {
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.unit-strip__line {
+  color: #7dffb2;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.unit-strip__text {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------ devices (their outlines draw themselves) */
+.devices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.device {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.2rem 1rem 1.1rem;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 30%, rgba(var(--cyan-rgb), 0.08), transparent 65%);
+  text-align: center;
+}
+.device__art {
+  width: 150px;
+  height: 100px;
+  margin-bottom: 0.4rem;
+  fill: none;
+  stroke: var(--cyan);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.device__art path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.device__frame {
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 4px rgba(var(--cyan-rgb), 0.6));
+}
+.device__ui {
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+/* with scripts (the page reveals what scrolls in): drawn when it comes into view */
+.device.rv .device__art path {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s var(--ease-out) calc(var(--d, 0ms) + 0.2s);
+}
+.device.rv .device__ui {
+  transition-duration: 1.1s;
+  transition-delay: calc(var(--d, 0ms) + 0.9s);
+}
+.device.rv.is-in .device__art path {
+  stroke-dashoffset: 0;
+}
+.device__name {
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.device__engine {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.35);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.device__meta {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+/* ------------------------------------------------------------ the way of a message */
+.flow-box {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.4rem 1.3rem;
+}
+.flow {
+  display: flex;
+  align-items: center;
+}
+.flow__node {
+  flex: none;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid rgba(var(--cyan-rgb), 0.45);
+  color: #f2fcff;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 12px rgba(var(--cyan-rgb), 0.12);
+}
+.flow__line {
+  position: relative;
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: rgba(var(--cyan-rgb), 0.45);
+}
+.flow__dot {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px var(--cyan), 0 0 3px #fff;
+  animation: flow-run 2.8s ease-in-out infinite;
+}
+.flow__line + .flow__node + .flow__line .flow__dot {
+  animation-delay: 1.4s;
+}
+@keyframes flow-run {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    left: calc(100% - 7px);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+.flow__quota {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.flow__limit {
+  display: inline-block;
+  color: #f2fcff;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-shadow: 0 0 18px rgba(var(--cyan-rgb), 0.45);
+}
+
+/* ------------------------------------------------------------ 404 */
+.lost-card {
+  display: grid;
+  gap: 1.6rem;
+  align-items: center;
+  padding: 1.6rem;
+}
+@media (min-width: 760px) {
+  .lost-card {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 2.4rem;
+  }
+}
+.lost-card .tech-part__lead {
+  margin-bottom: 1rem;
+}
+.mini-radar {
+  position: relative;
+  justify-self: center;
+  width: 180px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(var(--cyan-rgb), 0.45);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 32%, rgba(var(--cyan-rgb), 0.25) 33%, transparent 34%),
+    radial-gradient(circle, transparent 65%, rgba(var(--cyan-rgb), 0.25) 66%, transparent 67%),
+    linear-gradient(transparent calc(50% - 0.5px), rgba(var(--cyan-rgb), 0.2) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(var(--cyan-rgb), 0.2) 50%, transparent calc(50% + 0.5px)),
+    radial-gradient(circle, rgba(var(--cyan-rgb), 0.08), rgba(2, 7, 12, 0.9));
+}
+.mini-radar__sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(var(--cyan-rgb), 0.55), transparent 22%);
+  animation: spin 3.6s linear infinite;
+}
+.mini-radar__blip {
+  position: absolute;
+  top: 28%;
+  left: 64%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+  opacity: 0;
+  animation: blip 3.6s linear infinite 0.45s;
+}
+.mini-radar__blip--b {
+  top: 66%;
+  left: 30%;
+  animation-delay: 2.3s;
+}
+@keyframes blip {
+  0% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.lost-card__address {
+  margin: 0 0 1.3rem;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+/* the address flickers like a lost signal now and then */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--cyan);
+  animation: glitch-a 4.5s steps(1) infinite;
+}
+.glitch::after {
+  color: #ff4d5e;
+  animation: glitch-b 4.5s steps(1) infinite;
+}
+@keyframes glitch-a {
+  0%,
+  91%,
+  100% {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+  }
+  92% {
+    opacity: 0.85;
+    transform: translate(-3px, -1px);
+    clip-path: inset(0 0 55% 0);
+  }
+  95% {
+    opacity: 0.85;
+    transform: translate(2px, 1px);
+    clip-path: inset(40% 0 0 0);
+  }
+}
+@keyframes glitch-b {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+  }
+  93% {
+    opacity: 0.75;
+    transform: translate(3px, 1px);
+    clip-path: inset(50% 0 10% 0);
+  }
+  96% {
+    opacity: 0.75;
+    transform: translate(-2px, 0);
+    clip-path: inset(0 0 60% 0);
+  }
+}
