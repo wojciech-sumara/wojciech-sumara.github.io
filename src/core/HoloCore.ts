@@ -54,6 +54,8 @@ export interface TrackInfo {
 
 export interface HoloCoreOptions {
   canvas: HTMLCanvasElement;
+  /** its WebGL 2 context, already made on the canvas (src/core/context.ts); three.js makes one itself without it */
+  context?: WebGL2RenderingContext;
   onTrack?: (info: TrackInfo) => void;
   /** Starts in standby (the tower of rings, no eye, core/activation.ts) until activate(); otherwise the full core. */
   standby?: boolean;
@@ -105,12 +107,12 @@ export class HoloCore {
   private readonly voice = { level: () => 0, env: 0, slow: 0, ripple: -Infinity };
   private readonly disposers: Array<() => void> = [];
 
-  constructor({ canvas, onTrack, standby = false, assembleLater = false }: HoloCoreOptions) {
+  constructor({ canvas, context, onTrack, standby = false, assembleLater = false }: HoloCoreOptions) {
     this.canvas = canvas;
     this.onTrack = onTrack;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, powerPreference: 'high-performance' });
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, CORE_CONFIG.quality.maxPixelRatio);
     this.renderer.setPixelRatio(this.pixelRatio);
     // Not setClearColor(): with RenderPass the clear color ends up sRGB-encoded twice

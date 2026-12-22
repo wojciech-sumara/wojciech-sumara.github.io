@@ -18,6 +18,7 @@ import { initTilt } from './fx/tilt';
 import { initContact } from './contact';
 import { initCertViewer } from './certificates';
 import { areaScore, loadReport, passedCount } from './report/data';
+import { coreContext } from './core/context';
 import type { TrackInfo } from './core/HoloCore';
 import { playBoot } from './hero/boot';
 
@@ -131,10 +132,17 @@ function syncHeartbeat(t0: number): void {
 async function startCore(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-core]');
   if (!canvas) return;
+  // no WebGL 2 here: the still picture at once, without loading three.js (src/core/context.ts)
+  const context = coreContext(canvas);
+  if (!context) {
+    html.classList.add('no-webgl');
+    return;
+  }
   try {
     const [{ HoloCore }, { initCoreControls }] = await Promise.all([import('./core/HoloCore'), import('./hero/controls')]);
     const core = new HoloCore({
       canvas,
+      context,
       standby: true,
       // during the boot sequence the tower's rings fly in when it uncovers the page
       assembleLater: html.classList.contains('is-booting'),

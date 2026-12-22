@@ -4,7 +4,8 @@ from pages.core_page import CorePage
 from pages.home_page import HomePage
 from test_data.data_loader import load_site_data
 
-pytestmark = pytest.mark.ui
+# every test here needs the live 3D core (WebGL 2 in the browser)
+pytestmark = [pytest.mark.ui, pytest.mark.needs_webgl]
 
 SITE = load_site_data()
 PANEL = SITE["core"]["menu_panel"]

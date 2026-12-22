@@ -65,6 +65,13 @@ ACTION_TIMEOUT_MS = 15000
 NAVIGATION_TIMEOUT_MS = 30000
 # what public/boot-gate.js keeps in the session storage once the boot sequence has played
 _BOOT_SEEN_JS = "try { sessionStorage.setItem('core-boot-seen', '1'); } catch (e) {}"
+# whether the browser can draw WebGL 2 on this machine, asked on the blank page before the test opens the site (the
+# context goes with that page; releasing it by hand would make WebKit write "context lost" to the console)
+_HAS_WEBGL2_JS = "() => document.createElement('canvas').getContext('webgl2') !== null"
+_NO_WEBGL_REASON = (
+    "This browser has no WebGL 2 on this machine (Firefox on a Linux runner without a graphics card, for one): "
+    "the site shows the still picture of the core instead."
+)
 # the two stages of a whole run, by their -m selection (pytest.ini): the main one, then the performance one alone
 MAIN_STAGE = "not content and not performance"
 PERFORMANCE_STAGE = "performance"
@@ -237,6 +244,16 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None):
         logger.info(f"========== END {item.nodeid}")
         if _area_handler is not None:
             _area_handler.area = None
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item: pytest.Item):
+    """A test marked needs_webgl is skipped (not failed) where the browser cannot draw WebGL 2 on this machine:
+    asked of the browser itself on a throwaway canvas, so a site that wrongly gives up on WebGL still fails."""
+    page = getattr(item, "funcargs", {}).get("site_test_page")
+    if item.get_closest_marker("needs_webgl") and isinstance(page, Page) and not page.evaluate(_HAS_WEBGL2_JS):
+        pytest.skip(_NO_WEBGL_REASON)
+    return (yield)
 
 
 @pytest.hookimpl(wrapper=True)
