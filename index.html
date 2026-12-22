@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02070c" />
+    <title>Wojciech Sumara · QA Engineer</title>
+    <!-- does the boot sequence play? decided before the first paint (public/boot-gate.js) -->
+    <script src="./boot-gate.js"></script>
+    <meta name="description" content="Wojciech Sumara: QA engineer growing into application security testing. Portfolio, experience, projects and certificates." />
+    <link rel="canonical" href="%SITE_URL%" />
+    <!-- link previews (LinkedIn, Messenger, Slack …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wojciech Sumara" />
+    <meta property="og:title" content="Wojciech Sumara · QA Engineer" />
+    <meta property="og:description" content="QA engineer growing into application security testing." />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%SITE_URL%og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A holographic core next to the name Wojciech Sumara, QA Engineer" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="pl_PL" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <!-- the boot sequence over the first screen, once per tab session (src/hero/boot.ts) -->
+    <div class="boot" data-boot aria-hidden="true">
+      <div class="boot__frame"><i></i><i></i><i></i><i></i></div>
+      <pre class="boot__log"></pre>
+      <div class="boot__scan"></div>
+    </div>
+    <canvas class="starfield" data-starfield aria-hidden="true"></canvas>
+    <!-- skip link and header (logo, menu, language): src/shell/header.ts, added while building -->
+    <!--header-->
+
+    <main id="main">
+      <section class="hero" id="top">
+        <canvas class="hero__canvas" data-core aria-hidden="true"></canvas>
+        <div class="hero__fallback" aria-hidden="true"></div>
+        <div class="hud-frame" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+        <div class="hero__content">
+          <p class="hero__kicker reveal" style="--d: 0.05s">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-i18n="hero.kicker">System online — hello, visitor</span>
+          </p>
+          <h1 class="hero__title reveal" style="--d: 0.15s" data-scramble>Wojciech Sumara</h1>
+          <p class="hero__role reveal" style="--d: 0.35s" data-i18n="hero.role">QA Engineer · Application Security</p>
+          <p class="hero__lead reveal" style="--d: 0.5s" data-i18n="hero.lead">
+            I test software the way an attacker thinks, so that users never find the bugs first.
+          </p>
+          <div class="hero__cta reveal" style="--d: 0.65s">
+            <a class="btn btn--primary" href="#projects"><span data-i18n="hero.ctaProjects">See my work</span></a>
+            <a class="btn" href="#contact"><span data-i18n="hero.ctaContact">Contact me</span></a>
+          </div>
+          <!-- "Now learning" on narrow screens (src/render/learning.ts, added while building) -->
+          <!--learning:hero-->
+        </div>
+
+        <div class="hud-readout reveal" style="--d: 1.05s">
+          <div class="hud-readout__row" aria-hidden="true">
+            <span class="hud-readout__label">CORE</span>
+            <span class="hud-readout__value" data-track-mode>Scanning</span>
+          </div>
+          <div class="hud-readout__row" aria-hidden="true">
+            <span class="hud-readout__label">AZ</span><span class="hud-readout__value" data-track-az>+00.0°</span>
+            <span class="hud-readout__label">EL</span><span class="hud-readout__value" data-track-el>+00.0°</span>
+          </div>
+          <div class="hud-readout__row" aria-hidden="true">
+            <span class="hud-readout__label">PULSE</span><span class="hud-readout__value"><span data-track-bpm>12</span> BPM</span>
+          </div>
+          <div class="hud-readout__row" aria-hidden="true">
+            <span class="hud-readout__label">LOCAL</span><span class="hud-readout__value" data-clock>00:00:00</span>
+          </div>
+          <!-- "Now learning" (src/content/learning.ts, added while building) -->
+          <!--learning:hud-->
+          <!-- shown when the test report exists (report/results.json, written by the CI run) -->
+          <a class="hud-readout__row hud-readout__tests" href="report/" data-tests-link hidden>
+            <span class="hud-readout__label">TESTS</span>
+            <span class="hud-readout__value"><span data-tests-count>0/0</span> <span class="hud-readout__state" data-tests-state>PASS</span></span>
+            <span class="hud-readout__go" aria-hidden="true">›</span>
+            <span class="sr-only" data-i18n="hud.report">open the test report</span>
+          </a>
+        </div>
+
+        <a class="scroll-hint reveal" style="--d: 1.25s" href="#about">
+          <span data-i18n="hero.scroll">Scroll</span>
+          <span class="scroll-hint__line" aria-hidden="true"></span>
+        </a>
+      </section>
+
+      <!-- the sections, from src/content/* (src/render/home.ts), written into the page while building -->
+      <div class="sections" data-sections><!--sections--></div>
+    </main>
+
+    <footer class="footer" data-footer></footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

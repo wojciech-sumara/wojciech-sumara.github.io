@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- GitHub Pages shows this page for every missing address, at any depth (/a/b/c too):
+         <base> makes all relative links and files start from the site root. -->
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02070c" />
+    <meta name="robots" content="noindex" />
+    <title>Signal lost · Wojciech Sumara</title>
+  </head>
+  <body>
+    <canvas class="starfield" data-starfield aria-hidden="true"></canvas>
+    <!--header-->
+
+    <main id="main" class="lost">
+      <div class="lost__radar" aria-hidden="true">
+        <span class="lost__grid"></span>
+        <span class="lost__sweep"></span>
+        <span class="lost__blip"></span>
+        <span class="lost__blip lost__blip--far"></span>
+      </div>
+
+      <div class="lost__content">
+        <p class="lost__code" data-i18n="lost.code">Error 404 · sector not found</p>
+        <h1 class="lost__title" data-glitch data-text="Signal lost"><span data-i18n="lost.title">Signal lost</span></h1>
+        <p class="lost__lead" data-i18n="lost.lead">
+          These coordinates lead to empty space. The page may have moved, or the link has a typo.
+        </p>
+        <pre class="lost__log" data-lost-log aria-hidden="true"></pre>
+        <p class="lost__path"><span data-i18n="lost.requested">Requested</span>: <code data-lost-path>/</code></p>
+        <p class="lost__suggest" data-lost-suggest hidden><span data-i18n="lost.suggest">Did you mean</span>: <span data-lost-links></span></p>
+        <div class="lost__cta">
+          <a class="btn btn--primary" href="./"><span data-i18n="lost.home">Return to base</span></a>
+          <a class="btn" href="./#contact"><span data-i18n="lost.contact">Report the anomaly</span></a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer" data-footer></footer>
+
+    <script type="module" src="/src/pages/notfound.ts"></script>
+  </body>
+</html>

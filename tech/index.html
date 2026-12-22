@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02070c" />
+    <title>Under the hood · Wojciech Sumara</title>
+    <meta name="description" content="How this site is built, tested and published: TypeScript, Vite and Three.js, tests in three browser engines, security, privacy and the pipeline behind it." />
+    <link rel="canonical" href="%SITE_URL%tech/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wojciech Sumara" />
+    <meta property="og:title" content="Under the hood · Wojciech Sumara" />
+    <meta property="og:description" content="The technology, the 3D core, the tests and the security behind this portfolio." />
+    <meta property="og:url" content="%SITE_URL%tech/" />
+    <meta property="og:image" content="%SITE_URL%og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <canvas class="starfield" data-starfield aria-hidden="true"></canvas>
+    <!--header-->
+
+    <!-- src/render/tech.ts (from src/content/tech.ts), written into the page while building -->
+    <main id="main">
+      <div class="page" id="top" data-tech><!--tech--></div>
+    </main>
+
+    <footer class="footer" data-footer></footer>
+
+    <script type="module" src="/src/pages/tech.ts"></script>
+  </body>
+</html>
