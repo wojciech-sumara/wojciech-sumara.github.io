@@ -1,0 +1,34 @@
+# Dependabot: once a month, one pull request per ecosystem with the new versions of the packages, grouped
+# (security fixes come at once, in their own pull requests). Each pull request runs the whole workflow
+# (.github/workflows/deploy.yml: checks, unit tests, the site's tests in three browsers) before anything is merged.
+version: 2
+updates:
+  # the site: Vite, Three.js, TypeScript, Vitest (package.json)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      site:
+        patterns: ['*']
+    open-pull-requests-limit: 5
+
+  # the tests: pytest, Playwright … (e2e/requirements*.txt)
+  - package-ecosystem: pip
+    directory: /e2e
+    schedule:
+      interval: monthly
+    groups:
+      tests:
+        patterns: ['*']
+    open-pull-requests-limit: 5
+
+  # the actions the workflow uses (actions/checkout …)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    open-pull-requests-limit: 5
