@@ -1,5 +1,5 @@
 # Developer and CI tools (not needed to run the tests). Install: pip install -r requirements-dev.txt
 pip-audit==2.10.1
 pyright[nodejs]==1.1.414
-ruff==0.17.6
-uv==0.13.13
+ruff==0.17.8
+uv==0.14.0
