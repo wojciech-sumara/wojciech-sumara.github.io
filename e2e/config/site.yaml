@@ -1,0 +1,18 @@
+# Where the tests run (pytest --env <name>, default: local) and in which browsers.
+environments:
+  local:
+    url: http://localhost:4173/
+    # the built site (dist/) served by "vite preview": the run starts it when nothing answers at the address yet
+    serve_build: true
+  production:
+    url: https://wojciech-sumara.github.io/
+    serve_build: false
+# name in the test ids and in the report -> Playwright device descriptor (every browser test runs on each)
+devices:
+  desktop: Desktop Chrome
+  mobile: Pixel 7
+# the other browser engines, for the tests marked cross_browser (name -> Playwright device descriptor; the descriptor
+# names the engine). A test that is also desktop_only runs on the "Desktop ..." ones.
+cross_browser_devices:
+  iphone: iPhone 15        # Safari's engine (WebKit)
+  firefox: Desktop Firefox

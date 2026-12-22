@@ -1,0 +1,22 @@
+# Performance budgets of the site (tests/performance_tests). A change that makes the site heavier or slower
+# than this fails the run: either make it lighter, or raise the budget here on purpose.
+web_vitals:
+  # Google's thresholds of a "good" page: Largest Contentful Paint (main content shown) and Cumulative Layout
+  # Shift (how much the layout jumps while loading)
+  lcp_ms: 2500
+  cls: 0.1
+# everything a page loads after scrolling through it, uncompressed (KB), and the number of requests:
+# measured on 22 December 2026 + about 20% (home 978 KB, 656 KB of it scripts - mostly Three.js for the 3D core,
+# 20 requests; learning log 261 KB / 105 KB / 12; report 291 KB / 61 KB / 13; accessibility statement
+# 259 KB / 35 KB / 12). Raised that day on purpose: the report data (report/results.json, read by the report and the
+# accessibility statement) grew with the tests in WebKit and Firefox (267 instead of 152), the pages hold their text
+# (readable without JavaScript), and every page has the frame guard script. "Under the hood" (tech/), added the same
+# day: 335 KB / 44 KB / 14 (the report data, its text and its particle diagram); its core of falling particles then
+# raised the scripts to 49 KB.
+# Certificate scans load only when their preview opens, so they do not count here.
+page_weight:
+  home: { total_kb: 1150, script_kb: 780, requests: 24 }
+  learning-log: { total_kb: 310, script_kb: 125, requests: 15 }
+  report: { total_kb: 350, script_kb: 72, requests: 16 }
+  accessibility: { total_kb: 310, script_kb: 42, requests: 15 }
+  tech: { total_kb: 400, script_kb: 55, requests: 17 }

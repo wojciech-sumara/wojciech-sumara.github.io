@@ -1,0 +1,39 @@
+{
+  "_comment": "A made-up run for the tests of the report page (they serve it instead of report/results.json).",
+  "generated": "2026-12-01T09:30:00Z",
+  "duration": 98765,
+  "totals": { "total": 12, "passed": 11, "failed": 0, "flaky": 0, "skipped": 1 },
+  "runner": { "pytest": "9.2.0", "playwright": "1.65.3", "python": "3.13.5" },
+  "ci": true,
+  "commit": "abc1234",
+  "commitUrl": "https://github.com/wojciech-sumara/wojciech-sumara.github.io/commit/abc1234",
+  "runUrl": "https://github.com/wojciech-sumara/wojciech-sumara.github.io/actions/runs/1",
+  "runNumber": "42",
+  "projects": [
+    { "name": "desktop", "device": "Desktop Chrome", "viewport": "1280×720" },
+    { "name": "mobile", "device": "Pixel 7", "viewport": "412×839" }
+  ],
+  "budgets": {
+    "web_vitals": { "lcp_ms": 2500, "cls": 0.1 },
+    "page_weight": { "home": { "total_kb": 1000, "script_kb": 780, "requests": 20 } }
+  },
+  "tests": [
+    { "title": "Report sample: a test in a desktop browser.", "area": "ui", "variant": "", "project": "desktop", "status": "passed", "duration": 5100, "retries": 0 },
+    { "title": "Report sample: a test in a desktop browser.", "area": "ui", "variant": "", "project": "mobile", "status": "passed", "duration": 6200, "retries": 0 },
+    { "title": "Report sample: a security check.", "area": "security", "variant": "img-onerror", "project": "desktop", "status": "passed", "duration": 2300, "retries": 0 },
+    { "title": "Report sample: a skipped check.", "area": "security", "variant": "", "project": "desktop", "status": "skipped", "duration": 0, "retries": 0 },
+    { "title": "Report sample: an accessibility scan.", "area": "accessibility", "variant": "home", "project": "desktop", "status": "passed", "duration": 4100, "retries": 0 },
+    { "title": "Report sample: an accessibility scan.", "area": "accessibility", "variant": "home", "project": "mobile", "status": "passed", "duration": 4800, "retries": 0 },
+    { "title": "Report sample: Core Web Vitals of a page.", "area": "performance", "variant": "home", "project": "desktop", "status": "passed", "duration": 5200, "retries": 0,
+      "measured": { "web_vitals": { "lcp_ms": 640, "cls": 0.002, "fcp_ms": 210 } } },
+    { "title": "Report sample: Core Web Vitals of a page.", "area": "performance", "variant": "home", "project": "mobile", "status": "passed", "duration": 5600, "retries": 0,
+      "measured": { "web_vitals": { "lcp_ms": 1180, "cls": 0, "fcp_ms": 300 } } },
+    { "title": "Report sample: the weight of a page.", "area": "performance", "variant": "home", "project": "desktop", "status": "passed", "duration": 6100, "retries": 0,
+      "measured": { "page_weight": { "total_kb": 812, "script_kb": 624, "style_kb": 69, "font_kb": 106, "image_kb": 0, "other_kb": 13, "requests": 16 } } },
+    { "title": "Report sample: the 3D core at rest.", "area": "performance", "variant": "", "project": "desktop", "status": "passed", "duration": 7300, "retries": 0,
+      "measured": { "core_draws": { "on_screen": 240, "off_screen": 0 } } },
+    { "title": "Report sample: the 3D core at rest.", "area": "performance", "variant": "", "project": "mobile", "status": "passed", "duration": 7900, "retries": 0,
+      "measured": { "core_draws": { "on_screen": 130, "off_screen": 0 } } },
+    { "title": "Report sample: an HTTP check without a browser.", "area": "api", "variant": "home", "project": "", "status": "passed", "duration": 120, "retries": 0 }
+  ]
+}

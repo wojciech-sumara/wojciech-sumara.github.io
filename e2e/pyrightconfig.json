@@ -1,0 +1,8 @@
+{
+  "typeCheckingMode": "standard",
+  "pythonVersion": "3.13",
+  "venvPath": ".",
+  "venv": ".venv",
+  "include": ["."],
+  "exclude": [".venv", "**/__pycache__", "logs", "screenshots", "traces", "axe-reports"]
+}

@@ -1,0 +1,9 @@
+{
+  "_comment": "Payloads for the XSS tests: each would open a dialog or add an element if the page ran it as HTML.",
+  "payloads": {
+    "img-onerror": "<img src=x onerror=alert(document.domain)>",
+    "svg-onload": "<svg/onload=alert(1)>",
+    "script-tag": "<script>alert(1)</script>",
+    "attribute-breakout": "\"><iframe src=javascript:alert(1)>"
+  }
+}

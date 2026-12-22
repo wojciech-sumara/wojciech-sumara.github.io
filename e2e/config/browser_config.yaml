@@ -1,0 +1,3 @@
+# Browser settings of the test run. headless: false shows the browser; slow_mo (ms) slows every action down.
+headless: true
+slow_mo: 0

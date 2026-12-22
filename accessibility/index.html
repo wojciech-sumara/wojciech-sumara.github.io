@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02070c" />
+    <title>Accessibility statement · Wojciech Sumara</title>
+    <meta name="description" content="Accessibility statement: what this site meets (WCAG 2.2 AA), how it is tested before every release and how to report a problem." />
+    <link rel="canonical" href="%SITE_URL%accessibility/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wojciech Sumara" />
+    <meta property="og:title" content="Accessibility statement · Wojciech Sumara" />
+    <meta property="og:description" content="WCAG 2.2 AA: what this site meets, how it is tested and how to report a problem." />
+    <meta property="og:url" content="%SITE_URL%accessibility/" />
+    <meta property="og:image" content="%SITE_URL%og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <canvas class="starfield" data-starfield aria-hidden="true"></canvas>
+    <!--header-->
+
+    <!-- src/render/statement.ts (from src/content/accessibility.ts), written into the page while building; src/pages/accessibility.ts adds the latest checks from report/results.json -->
+    <main id="main">
+      <div class="page" id="top" data-statement><!--statement--></div>
+    </main>
+
+    <footer class="footer" data-footer></footer>
+
+    <script type="module" src="/src/pages/accessibility.ts"></script>
+  </body>
+</html>

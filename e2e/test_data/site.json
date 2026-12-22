@@ -1,0 +1,216 @@
+{
+  "owner_name": "Wojciech Sumara",
+  "home_sections": [
+    "about",
+    "experience",
+    "projects",
+    "certificates",
+    "goals",
+    "security",
+    "contact",
+    "more"
+  ],
+  "menu_sections": [
+    "about",
+    "experience",
+    "projects",
+    "certificates",
+    "goals",
+    "security",
+    "contact"
+  ],
+  "subpages": [
+    {
+      "title": {
+        "en": "Learning log",
+        "pl": "Dziennik nauki"
+      },
+      "href": "log/"
+    },
+    {
+      "title": {
+        "en": "Test report",
+        "pl": "Raport testów"
+      },
+      "href": "report/"
+    },
+    {
+      "title": {
+        "en": "Under the hood",
+        "pl": "Pod maską"
+      },
+      "href": "tech/"
+    },
+    {
+      "title": {
+        "en": "Accessibility statement",
+        "pl": "Deklaracja dostępności"
+      },
+      "href": "accessibility/"
+    },
+    {
+      "title": {
+        "en": "Source code",
+        "pl": "Kod źródłowy"
+      },
+      "href": "https://github.com/"
+    }
+  ],
+  "polish_texts": {
+    "nav.about": "O mnie",
+    "nav.certificates": "Kursy",
+    "nav.contact": "Kontakt",
+    "hero.role": "QA Engineer · Bezpieczeństwo aplikacji"
+  },
+  "pages": {
+    "home": "./",
+    "learning-log": "log/",
+    "report": "report/",
+    "accessibility": "accessibility/",
+    "privacy": "privacy/",
+    "tech": "tech/",
+    "404": "this-address-does-not-exist/"
+  },
+  "tab_titles": {
+    "away": "Signal lost… come back",
+    "back": "Connection restored"
+  },
+  "searchable_pages": [
+    "home",
+    "learning-log",
+    "report",
+    "accessibility",
+    "privacy",
+    "tech"
+  ],
+  "core": {
+    "voice_lines": {
+      "en": "voice/core-en.mp3",
+      "pl": "voice/core-pl.mp3"
+    },
+    "menu_panel": {
+      "href": "#projects",
+      "section": "projects",
+      "title": {
+        "en": "Projects",
+        "pl": "Projekty"
+      }
+    }
+  },
+  "terminal": {
+    "traceroute": {
+      "command": "traceroute",
+      "answer": "signal lost at sector 404",
+      "lost_address": "/deep-space/sector-404"
+    }
+  },
+  "contact_message": {
+    "name": "Test Visitor",
+    "email": "visitor@example.com",
+    "message": "A test message from the system tests: it never leaves the test."
+  },
+  "contact_form": {
+    "errors": {
+      "en": {
+        "name": "Enter your name.",
+        "email": "Enter your e-mail address.",
+        "message": "Write a message."
+      },
+      "pl": {
+        "name": "Wpisz imię.",
+        "email": "Wpisz adres e-mail.",
+        "message": "Napisz wiadomość."
+      }
+    },
+    "spaces_in_name": {
+      "fields": {
+        "name": "     ",
+        "email": "visitor@example.com",
+        "message": "A test message from the system tests: it never leaves the test."
+      },
+      "errors": {
+        "name": "Enter your name."
+      }
+    }
+  },
+  "footer_links": [
+    {
+      "title": {
+        "en": "Privacy notice",
+        "pl": "Informacja o prywatności"
+      },
+      "href": "privacy/"
+    },
+    {
+      "title": {
+        "en": "Accessibility statement",
+        "pl": "Deklaracja dostępności"
+      },
+      "href": "accessibility/"
+    }
+  ],
+  "privacy": {
+    "title": {
+      "en": "Privacy notice",
+      "pl": "Informacja o prywatności"
+    },
+    "parts": 7
+  },
+  "tech": {
+    "title": {
+      "en": "Under the hood",
+      "pl": "Pod maską"
+    },
+    "parts": [
+      "pipeline",
+      "stack",
+      "core",
+      "tests",
+      "devices",
+      "form",
+      "security",
+      "privacy",
+      "seo",
+      "extras",
+      "lost"
+    ],
+    "pipeline_stages": {
+      "en": [
+        "Trigger",
+        "Code checks",
+        "Unit tests",
+        "Build",
+        "System tests",
+        "Performance",
+        "Deploy"
+      ],
+      "pl": [
+        "Start",
+        "Sprawdzenie kodu",
+        "Testy jednostkowe",
+        "Budowanie",
+        "Testy systemowe",
+        "Wydajność",
+        "Publikacja"
+      ]
+    },
+    "test_areas": [
+      "ui",
+      "security",
+      "accessibility",
+      "performance",
+      "api"
+    ],
+    "missing_address": "deep-space/sector-404",
+    "no_run_yet": "No test run yet: the numbers appear after the first deployment."
+  },
+  "without_javascript": {
+    "terminal": "The terminal needs JavaScript",
+    "page_note": "This page needs JavaScript",
+    "contact_form_action": "https://formspree.io/f/"
+  },
+  "frame_guard": {
+    "title": "This page cannot be shown in a frame",
+    "link": "Open the site"
+  }
+}
