@@ -110,14 +110,31 @@ def parse_head(html: str) -> dict[str, Any]:
     }
 
 
-# by the page's own script, at once (the site otherwise scrolls smoothly)
-_SCROLL_TO_MIDDLE_JS = "(el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })"
+# by the page's own script, at once (the site otherwise scrolls smoothly); then, if the element is in a part that
+# appears while scrolling (".rv", src/fx/reveal.ts), until it has appeared (an IntersectionObserver, on one of the next
+# frames) and stopped sliding in (CSS transitions of 0.9 s, some after a short delay); 3 s at most
+_SCROLL_TO_MIDDLE_JS = """async (el) => {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const reveals = [];
+    for (let rv = el.closest('.rv'); rv; rv = rv.parentElement?.closest('.rv') ?? null) reveals.push(rv);
+    if (!reveals.length) return;
+    const until = performance.now() + 3000;
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    do await frame(); while (reveals.some((rv) => !rv.classList.contains('is-in')) && performance.now() < until);
+    const sliding = reveals.flatMap((rv) => rv.getAnimations().filter((a) => a instanceof CSSTransition));
+    const late = new Promise((resolve) => setTimeout(resolve, Math.max(0, until - performance.now())));
+    await Promise.race([Promise.all(sliding.map((a) => a.finished.catch(() => undefined))), late]);
+}"""
 
 
 def scroll_to_middle(locator: Locator) -> None:
-    """Scrolls an element to the middle of the screen. Not Playwright's scroll_into_view_if_needed: it first waits for
-    the element to stand still, which an element sliding in as it is revealed, or a WebKit kept busy by the 3D core (on
-    a CI machine without a graphics card), may not report in time."""
+    """Scrolls an element to the middle of the screen, and waits until it has appeared and stopped sliding in.
+
+    Not Playwright's scroll_into_view_if_needed: it first waits for the element to stand still, which an element
+    sliding in as it is revealed, or a WebKit kept busy by the 3D core (on a CI machine without a graphics card), may
+    not report in time. And not a click right after the scroll: Playwright can find the element still before its slide
+    in has started, press the mouse on it and release it 20 px off once it has moved (on GitHub's runner the two are
+    ~0.2 s apart in Firefox), which is no click at all."""
     locator.evaluate(_SCROLL_TO_MIDDLE_JS)
 
 
