@@ -16,9 +16,9 @@ describe('the HTML written while building', () => {
     for (const html of written) expect(html).not.toContain(email);
   });
 
-  it('has the sections of the home page in the order of the menu, then "More"', () => {
+  it('has the sections of the home page in the order of the menu', () => {
     const ids = [...renderHomeSections().matchAll(/<section class="section[^"]*" id="([\w-]+)"/g)].map((m) => m[1]);
-    expect(ids).toEqual([...NAV.map((n) => n.href.slice(1)), 'more']);
+    expect(ids).toEqual(NAV.map((n) => n.href.slice(1)));
   });
 
   it('holds the final values of the counters (the script counts up to them)', () => {

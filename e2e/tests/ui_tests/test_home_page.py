@@ -92,11 +92,3 @@ def test_contact_form_sends_one_message_per_page_load(site_test_page):
     home.check_contact_form_is_locked_after_sending()
     home.reload()
     home.check_contact_form_is_open()
-
-
-@pytest.mark.cross_browser
-def test_more_section_leads_to_subpages(site_test_page):
-    """The "More" section has a tile for each subpage."""
-    home = HomePage(site_test_page)
-    home.open()
-    home.check_more_section_links(SITE["subpages"])

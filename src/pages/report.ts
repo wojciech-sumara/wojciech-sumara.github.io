@@ -27,7 +27,6 @@ const TITLES_PL: Record<string, string> = {
     'Formularz kontaktowy nie wysyła pustej wiadomości: wskazuje każde puste pole w języku strony.',
   'A name made of spaces only counts as empty: the form does not send the message.':
     'Imię złożone z samych spacji liczy się jako puste: formularz nie wysyła wiadomości.',
-  'The "More" section has a tile for each subpage.': 'Sekcja „Więcej” ma kafelek dla każdej podstrony.',
   'Every link of the menu leads to a section of the home page.': 'Każdy link w menu prowadzi do sekcji strony głównej.',
   'The "More" menu lists the learning log, the test report, the accessibility statement and the source code.':
     'Menu „Więcej” zawiera dziennik nauki, raport testów, deklarację dostępności i kod źródłowy.',

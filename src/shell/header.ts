@@ -17,25 +17,21 @@ export const NAV: Array<{ key: TextKey; href: string }> = [
   { key: 'nav.contact', href: '#contact' },
 ];
 
-/** "More" in the menu: the subpages and the source code. The "More" section of the home page shows the same ones. */
+/** "More" in the menu: the subpages and the source code (the menu around the core shows them too). */
 export const MORE: Array<{
   key: TextKey;
   /** short description in the menu */
   desc: TextKey;
-  /** longer description on the tile of the "More" section */
-  text: TextKey;
   href: string;
   icon: string;
   page?: PageId;
   external?: boolean;
-  /** the last line of its tile in the "More" section, when no script fills it in */
-  meta?: string;
 }> = [
-  { key: 'nav.log', desc: 'nav.logD', text: 'more.log', href: 'log/', icon: icons.notes, page: 'log' },
-  { key: 'nav.report', desc: 'nav.reportD', text: 'more.report', href: 'report/', icon: icons.pulse, page: 'report' },
-  { key: 'nav.tech', desc: 'nav.techD', text: 'more.tech', href: 'tech/', icon: icons.chip, page: 'tech', meta: 'Vite · Three.js · Playwright' },
-  { key: 'nav.a11y', desc: 'nav.a11yD', text: 'more.a11y', href: 'accessibility/', icon: icons.access, page: 'accessibility' },
-  { key: 'nav.source', desc: 'nav.sourceD', text: 'more.source', href: profile.repo, icon: icons.github, external: true },
+  { key: 'nav.log', desc: 'nav.logD', href: 'log/', icon: icons.notes, page: 'log' },
+  { key: 'nav.report', desc: 'nav.reportD', href: 'report/', icon: icons.pulse, page: 'report' },
+  { key: 'nav.tech', desc: 'nav.techD', href: 'tech/', icon: icons.chip, page: 'tech' },
+  { key: 'nav.a11y', desc: 'nav.a11yD', href: 'accessibility/', icon: icons.access, page: 'accessibility' },
+  { key: 'nav.source', desc: 'nav.sourceD', href: profile.repo, icon: icons.github, external: true },
 ];
 
 const text = (key: TextKey) => `<span data-i18n="${key}">${esc(texts.en[key])}</span>`;

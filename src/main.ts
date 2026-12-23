@@ -7,8 +7,6 @@ import './styles/work.css';
 import './styles/core.css';
 
 import { profile } from './content/profile';
-import type { Lang } from './content/types';
-import { texts } from './content/texts';
 import { onLangChange, t } from './i18n';
 import { initNavSpy, initTimeline } from './fx/reveal';
 import { scramble } from './fx/scramble';
@@ -17,7 +15,7 @@ import { initTerminal } from './fx/terminal';
 import { initTilt } from './fx/tilt';
 import { initContact } from './contact';
 import { initCertViewer } from './certificates';
-import { areaScore, loadReport, passedCount } from './report/data';
+import { loadReport, passedCount } from './report/data';
 import { coreContext } from './core/context';
 import type { TrackInfo } from './core/HoloCore';
 import { playBoot } from './hero/boot';
@@ -73,53 +71,20 @@ renderMode();
 
 const deg = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(1).padStart(4, '0')}°`;
 
-/** Both language versions of a text; CSS shows the one matching <html lang>. */
-const perLang = (html: (lang: Lang) => string) => `<span data-l="en">${html('en')}</span><span data-l="pl">${html('pl')}</span>`;
-
-/**
- * "TESTS 18/18 PASS" in the HUD and on the "Test report" tile of the "More" section, and the accessibility scans
- * on the "Accessibility statement" tile: results of the CI run that built this version (report/results.json).
- */
+/** "TESTS 18/18 PASS" in the HUD: results of the CI run that built this version (report/results.json). */
 async function showTests(): Promise<void> {
   const report = await loadReport('report/results.json');
-  const a11yTile = document.querySelector<HTMLElement>('[data-more-meta="accessibility"]');
-  const a11y = report ? areaScore(report, 'accessibility') : null;
-  if (a11yTile) a11yTile.textContent = a11y?.total ? `WCAG 2.2 AA · axe ${a11y.passed}/${a11y.total}` : 'WCAG 2.2 AA';
-  const tile = document.querySelector<HTMLElement>('[data-more-meta="report"]');
-  const ok = report ? report.totals.failed === 0 : false;
-  const score = report ? `${passedCount(report)}/${report.totals.total}` : '';
-  if (tile) {
-    tile.innerHTML = report
-      ? `TESTS ${score} · <span class="${ok ? 'is-pass' : 'is-fail'}">${ok ? 'PASS' : 'FAIL'}</span>`
-      : perLang((lang) => texts[lang]['more.pending']);
-  }
-
   const link = document.querySelector<HTMLAnchorElement>('[data-tests-link]');
   const count = link?.querySelector<HTMLElement>('[data-tests-count]');
   const state = link?.querySelector<HTMLElement>('[data-tests-state]');
   if (!report || !link || !count || !state) return; // no report yet: the HUD row stays hidden
-  count.textContent = score;
+  const ok = report.totals.failed === 0;
+  count.textContent = `${passedCount(report)}/${report.totals.total}`;
   state.textContent = ok ? 'PASS' : 'FAIL';
   link.classList.toggle('is-failed', !ok);
   link.hidden = false;
 }
 void showTests();
-
-/** "3 notes · latest 18 Dec 2026" on the "Learning log" tile (the notes load separately, after the page). */
-async function showNotes(): Promise<void> {
-  const tile = document.querySelector<HTMLElement>('[data-more-meta="log"]');
-  if (!tile) return;
-  const { publishedNotes, formatDate } = await import('./notes/notes');
-  const notes = publishedNotes();
-  if (!notes.length) return;
-  const count = (lang: Lang) => {
-    const form = new Intl.PluralRules(lang).select(notes.length);
-    return texts[lang][form === 'one' ? 'more.notes1' : form === 'few' ? 'more.notesFew' : 'more.notesN'];
-  };
-  const latest = (lang: Lang) => (notes[0].date ? ` · ${texts[lang]['more.latest']} ${formatDate(notes[0].date, lang)}` : '');
-  tile.innerHTML = perLang((lang) => `${notes.length} ${count(lang)}${latest(lang)}`);
-}
-void showNotes();
 
 /** Start the CSS heartbeats (logo, dot) at the same moment as the core's first beat. */
 function syncHeartbeat(t0: number): void {

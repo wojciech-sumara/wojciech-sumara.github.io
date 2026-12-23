@@ -19,7 +19,6 @@ _SIDEWAYS_OVERFLOW_JS = """async ids => {
     }
     return result;
 }"""
-_TILES_JS = """tiles => tiles.map(a => ({ text: a.innerText.trim(), href: a.getAttribute('href') || '', visible: a.checkVisibility() }))"""
 # where the hero text starts, against the top bar and the core (centre and radius as src/core/place.ts places the
 # core on a narrow screen: radius min(44% of the width, 23% of the height), the core's top 4.5rem from the top of the
 # canvas, its centre a radius below that)
@@ -39,7 +38,7 @@ _CONTACT_FIELDS = ("name", "email", "message")
 
 
 class HomePage:
-    """The home page: hero with the 3D core, the sections, the contact form and the "More" section."""
+    """The home page: hero with the 3D core, the sections and the contact form."""
 
     def __init__(self, page: Page):
         self.page = page
@@ -56,8 +55,6 @@ class HomePage:
         self._contact_e_mail = page.locator('#contact a[href^="mailto:"]')
         self._contact_privacy_link = page.locator(".form__privacy a")
         self._terminal_noscript = page.locator(".terminal__noscript")
-        self._more_tiles = page.locator("#more a.more-tile")
-        self._report_tile_meta = page.locator('[data-more-meta="report"]')
         # "Now learning": in the HUD on a desktop, under the buttons on a phone (one of the two is shown)
         self._learning = page.locator("[data-learning]:visible")
         self._learning_course = page.locator("[data-learning]:visible .learn__course")
@@ -316,23 +313,4 @@ class HomePage:
             expect(self._contact_e_mail).to_have_count(0)
         except AssertionError as e:
             self._logger.error(f"The contact form cannot be sent without JavaScript: {e}")
-            raise
-
-    def check_more_section_links(self, subpages: list[dict], lang: str = "en") -> None:
-        """The tiles of the "More" section: one per subpage, with its title and address."""
-        self._logger.info(f'Checking the tiles of the "More" section: {[item["title"][lang] for item in subpages]}.')
-        try:
-            expect(self._more_tiles).to_have_count(len(subpages))
-            scroll_to_middle(self._more_tiles.first)
-            for tile, expected in zip(self._more_tiles.evaluate_all(_TILES_JS), subpages, strict=True):
-                title, href = expected["title"][lang], tile["href"]
-                link_out = expected["href"].startswith("http")
-                matches = href.startswith(expected["href"]) if link_out else href.endswith(expected["href"])
-                assert tile["visible"], f"The tile '{title}' is not visible"
-                assert title.casefold() in tile["text"].casefold(), f"The tile shows '{tile['text']}', expected '{title}'"
-                assert matches, f"The tile '{title}' leads to '{href}', expected '{expected['href']}'"
-            # the report tile shows the last result or says that there is none yet
-            expect(self._report_tile_meta).not_to_be_empty()
-        except AssertionError as e:
-            self._logger.error(f"{e}")
             raise
