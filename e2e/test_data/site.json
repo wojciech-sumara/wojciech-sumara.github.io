@@ -94,7 +94,8 @@
       "title": {
         "en": "Projects",
         "pl": "Projekty"
-      }
+      },
+      "tap_open_ms": 5000
     }
   },
   "terminal": {

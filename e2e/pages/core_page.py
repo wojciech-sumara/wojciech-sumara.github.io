@@ -5,8 +5,9 @@ from playwright.sync_api import Page, expect
 
 # the addresses of the tiles around the core, in their order (one call: every call waits while the core renders)
 _TILE_ADDRESSES_JS = """links => links.map(a => a.getAttribute('href') || '')"""
-# a panel opened by a tap closes by itself after 5 s (src/hero/coreMenu.ts: AUTO_CLOSE), and a check under load is late
-_PANEL_CLOSES_WITHIN_MS = 9000
+# the page's clock stops this far ahead of its own time: further than two Playwright calls take on a loaded CI machine
+# (it cannot stop in the past; jumping ahead only fires once the page's timers that fall due on the way)
+_STOP_CLOCK_AHEAD_S = 10
 # records the boot sequence from the very start of every page load (it lasts ~1.5 s: under load it can be over
 # before the page reports "load"): whether it covered the page, and how many lines of its log were typed
 _RECORD_BOOT_JS = """
@@ -53,6 +54,23 @@ class CorePage:
         """From now on every page load records its boot sequence (call before opening the page)."""
         self._logger.info("Recording the boot sequence of every page load.")
         self.page.add_init_script(_RECORD_BOOT_JS)
+
+    def take_over_page_clock(self) -> None:
+        """The page's timers run on Playwright's clock, as usual until it is stopped (call before opening the page)."""
+        self._logger.info("Taking over the page's clock.")
+        self.page.clock.install()
+
+    def stop_page_clock(self) -> None:
+        """Stops the page's time: no timer fires (and the core stands still) until the clock is moved on. Something
+        that lasts a few seconds can then be checked however long the checks take on a loaded machine."""
+        self._logger.info("Stopping the page's clock.")
+        now_ms = self.page.evaluate("() => Date.now()")
+        self.page.clock.pause_at(now_ms / 1000 + _STOP_CLOCK_AHEAD_S)
+
+    def move_page_clock_on(self, ms: int) -> None:
+        """Moves the stopped clock on: the timers that fall due meanwhile fire, and the clock stays stopped."""
+        self._logger.info(f"Moving the page's clock on by {ms} ms.")
+        self.page.clock.fast_forward(ms)
 
     def wait_for_standby(self) -> None:
         """The core has started (a separate file, drawn on the CPU on CI machines) and offers "Activate core"."""
@@ -277,14 +295,13 @@ class CorePage:
             self._logger.error(f"The panel is still open: {e}")
             raise
 
-    def check_menu_panel_closes_by_itself(self) -> None:
-        """On a phone a panel opened by a tap closes by itself after 5 s (a bar on it counts them down)."""
-        self._logger.info("Checking that the panel of the menu around the core closes by itself.")
+    def check_menu_panel_counts_down(self) -> None:
+        """On a phone a panel opened by a tap closes by itself, and a bar on it counts down the time it has left."""
+        self._logger.info("Checking that the panel of the menu around the core counts down its time.")
         try:
             expect(self._menu).to_have_class(re.compile(r"\bis-timed\b"))
-            expect(self._menu).not_to_have_class(re.compile(r"\bis-open\b"), timeout=_PANEL_CLOSES_WITHIN_MS)
         except AssertionError as e:
-            self._logger.error(f"The panel did not close by itself: {e}")
+            self._logger.error(f"The panel has no countdown: {e}")
             raise
 
     def check_menu_is_not_shown(self) -> None:

@@ -169,13 +169,19 @@ def test_tap_on_a_tile_around_core_shows_its_panel_for_a_moment(site_test_page):
     """On a phone a tap on a tile around the core shows its panel under the core, which closes by itself after 5 s."""
     home = HomePage(site_test_page)
     core = CorePage(site_test_page)
+    core.take_over_page_clock()
     home.open()
     core.wait_for_standby()
     core.activate_core()
     core.wait_until_online()
+    core.stop_page_clock()
     core.tap_menu_tile(PANEL["href"])
     core.check_menu_panel_shows(PANEL["title"]["en"])
-    core.check_menu_panel_closes_by_itself()
+    core.check_menu_panel_counts_down()
+    core.move_page_clock_on(PANEL["tap_open_ms"] - 100)
+    core.check_menu_panel_shows(PANEL["title"]["en"])
+    core.move_page_clock_on(100)
+    core.check_menu_panel_is_closed()
 
 
 @pytest.mark.reduced_motion
@@ -185,10 +191,12 @@ def test_second_tap_on_a_tile_around_core_goes_there(site_test_page):
     """On a phone a second tap on the same tile around the core takes the visitor to its section."""
     home = HomePage(site_test_page)
     core = CorePage(site_test_page)
+    core.take_over_page_clock()
     home.open()
     core.wait_for_standby()
     core.activate_core()
     core.wait_until_online()
+    core.stop_page_clock()
     core.tap_menu_tile(PANEL["href"])
     core.check_menu_panel_shows(PANEL["title"]["en"])
     core.tap_menu_tile(PANEL["href"])
