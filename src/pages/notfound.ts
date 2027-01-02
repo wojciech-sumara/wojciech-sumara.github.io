@@ -37,6 +37,7 @@ const GUESSES: Array<[RegExp, string, TextKey]> = [
   [/note|notat|log|dziennik|blog|writeup/i, './log/', 'nav.log'],
   [/contact|kontakt|mail/i, './#contact', 'nav.contact'],
   [/report|raport|test/i, './report/', 'report.title'],
+  [/\bai\b|neural|neuron|agent|llm|gpt|siec|sieć|model/i, './ai/', 'nav.ai'],
   [/tech|stack|hood|maska|pipeline|ci-?cd/i, './tech/', 'nav.tech'],
 ];
 const guesses = GUESSES.filter(([pattern]) => pattern.test(location.pathname)).slice(0, 2);

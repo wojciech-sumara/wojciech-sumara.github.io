@@ -61,6 +61,25 @@ def test_page_does_not_scroll_sideways(site_test_page):
 
 
 @pytest.mark.cross_browser
+def test_agent_in_ai_section_types_its_task(site_test_page):
+    """The agent in the home page's AI section types its task line by line once it is scrolled to."""
+    home = HomePage(site_test_page)
+    home.open()
+    home.check_agent_log_waits_out_of_view()
+    home.scroll_to_agent_log()
+    home.check_agent_works_through_its_task(SITE["ai_qa"]["agent_lines"])
+
+
+@pytest.mark.reduced_motion
+def test_agent_task_in_ai_section_is_shown_at_once_with_reduced_motion(site_test_page):
+    """With reduced motion the agent's task in the home page's AI section is shown at once."""
+    home = HomePage(site_test_page)
+    home.open()
+    home.scroll_to_agent_log()
+    home.check_agent_task_shown_at_once(SITE["ai_qa"]["agent_lines"])
+
+
+@pytest.mark.cross_browser
 @pytest.mark.reduced_motion
 @pytest.mark.parametrize("lang", ["en", "pl"])
 def test_empty_contact_form_is_not_sent(site_test_page, lang):

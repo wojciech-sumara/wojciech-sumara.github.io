@@ -21,7 +21,7 @@ def test_menu_links_lead_to_sections(site_test_page):
 
 @pytest.mark.cross_browser
 def test_more_menu_lists_subpages(site_test_page):
-    """The "More" menu lists the learning log, the test report, the accessibility statement and the source code."""
+    """The "More" menu lists the subpages: the learning log, AI, the test report, under the hood and the accessibility statement."""
     layout = SiteLayoutPage(site_test_page)
     layout.open_page("./")
     layout.open_more_menu()

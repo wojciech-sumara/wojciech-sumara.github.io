@@ -21,6 +21,7 @@ LONG_REPORT_SAMPLE = load_long_report_sample()
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
     ],
 )
 def test_page_ends_with_its_footer(site_test_page, address):

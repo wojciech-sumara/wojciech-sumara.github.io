@@ -13,6 +13,7 @@ export const NAV: Array<{ key: TextKey; href: string }> = [
   { key: 'nav.projects', href: '#projects' },
   { key: 'nav.certificates', href: '#certificates' },
   { key: 'nav.goals', href: '#goals' },
+  { key: 'nav.aiqa', href: '#ai-qa' },
   { key: 'nav.security', href: '#security' },
   { key: 'nav.contact', href: '#contact' },
 ];
@@ -28,10 +29,10 @@ export const MORE: Array<{
   external?: boolean;
 }> = [
   { key: 'nav.log', desc: 'nav.logD', href: 'log/', icon: icons.notes, page: 'log' },
+  { key: 'nav.ai', desc: 'nav.aiD', href: 'ai/', icon: icons.neural, page: 'ai' },
   { key: 'nav.report', desc: 'nav.reportD', href: 'report/', icon: icons.pulse, page: 'report' },
   { key: 'nav.tech', desc: 'nav.techD', href: 'tech/', icon: icons.chip, page: 'tech' },
   { key: 'nav.a11y', desc: 'nav.a11yD', href: 'accessibility/', icon: icons.access, page: 'accessibility' },
-  { key: 'nav.source', desc: 'nav.sourceD', href: profile.repo, icon: icons.github, external: true },
 ];
 
 const text = (key: TextKey) => `<span data-i18n="${key}">${esc(texts.en[key])}</span>`;

@@ -55,6 +55,9 @@ class HomePage:
         self._contact_e_mail = page.locator('#contact a[href^="mailto:"]')
         self._contact_privacy_link = page.locator(".form__privacy a")
         self._terminal_noscript = page.locator(".terminal__noscript")
+        # the agent's log in "AI and AI agents in testing": its lines type themselves in once it scrolls into view
+        self._agent_log = page.locator("[data-agent-log]")
+        self._agent_lines = page.locator("[data-agent-log] .agent-log__line")
         # "Now learning": in the HUD on a desktop, under the buttons on a phone (one of the two is shown)
         self._learning = page.locator("[data-learning]:visible")
         self._learning_course = page.locator("[data-learning]:visible .learn__course")
@@ -154,6 +157,10 @@ class HomePage:
         self._logger.info(f"Scrolling to #{section_id}.")
         scroll_to_middle(self._section_head(section_id))
 
+    def scroll_to_agent_log(self) -> None:
+        self._logger.info('Scrolling to the agent\'s log in "AI and AI agents in testing".')
+        scroll_to_middle(self._agent_log)
+
     def get_contact_e_mail(self) -> str:
         scroll_to_middle(self._contact_e_mail)
         e_mail = self._contact_e_mail.inner_text().strip()
@@ -221,6 +228,42 @@ class HomePage:
             except AssertionError as e:
                 self._logger.error(f"The section #{section_id} did not appear while scrolling: {e}")
                 raise
+
+    def check_agent_log_waits_out_of_view(self) -> None:
+        """Until it is scrolled to, the agent's log shows none of its lines."""
+        self._logger.info("Checking that the agent's log waits until it is scrolled to.")
+        try:
+            expect(self._agent_log).not_to_have_class(re.compile(r"\bis-in\b"))
+            expect(self._agent_lines.first).to_have_css("opacity", "0")
+        except AssertionError as e:
+            self._logger.error(f"The agent's log did not wait: {e}")
+            raise
+
+    def check_agent_works_through_its_task(self, lines: int) -> None:
+        """The agent's log types its lines in one after another: the first at once, the last (the result) a few seconds later."""
+        self._logger.info(f"Checking that the agent's log types its {lines} lines in.")
+        try:
+            expect(self._agent_lines).to_have_count(lines)
+            expect(self._agent_log).to_have_class(re.compile(r"\bis-in\b"))
+            expect(self._agent_lines.first).to_have_css("opacity", "1")
+            expect(self._agent_lines.last).to_have_css("opacity", "0")
+            # about ten seconds of typing and pauses, longer on a slow, busy machine
+            expect(self._agent_lines.last).to_have_css("opacity", "1", timeout=30000)
+            expect(self._agent_lines.last).to_have_class(re.compile(r"\bagent-log__line--done\b"))
+        except AssertionError as e:
+            self._logger.error(f"The agent's log did not type its task in: {e}")
+            raise
+
+    def check_agent_task_shown_at_once(self, lines: int) -> None:
+        """With reduced motion every line of the agent's log is there as soon as it is scrolled to."""
+        self._logger.info("Checking that the agent's log is shown at once.")
+        try:
+            expect(self._agent_lines).to_have_count(lines)
+            for i in range(lines):
+                expect(self._agent_lines.nth(i)).to_have_css("opacity", "1", timeout=2000)
+        except AssertionError as e:
+            self._logger.error(f"The agent's log is not shown at once: {e}")
+            raise
 
     def check_page_does_not_scroll_sideways(self, section_ids: list[str]) -> None:
         """At every section the page is no wider than the screen (checked after each scroll: content loads on the way)."""

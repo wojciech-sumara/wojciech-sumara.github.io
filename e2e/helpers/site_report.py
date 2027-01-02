@@ -44,15 +44,10 @@ class SiteReport:
         """Commit and run of GitHub Actions (empty for a local run)."""
         if os.environ.get("GITHUB_ACTIONS") != "true":
             return {"ci": False}
-        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
-        repository = os.environ.get("GITHUB_REPOSITORY", "")
-        sha = os.environ.get("GITHUB_SHA", "")
-        run_id = os.environ.get("GITHUB_RUN_ID", "")
+        # no links to the repository or its runs: the code is private, and this file is published with the site
         return {
             "ci": True,
-            "commit": sha[:7],
-            "commitUrl": f"{server}/{repository}/commit/{sha}" if repository and sha else "",
-            "runUrl": f"{server}/{repository}/actions/runs/{run_id}" if repository and run_id else "",
+            "commit": os.environ.get("GITHUB_SHA", "")[:7],
             "runNumber": os.environ.get("GITHUB_RUN_NUMBER", ""),
         }
 

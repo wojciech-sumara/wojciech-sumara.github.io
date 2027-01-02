@@ -261,13 +261,12 @@ class CorePage:
             raise
 
     def check_menu_tiles_follow_the_header_menu(self, sections: list[str], subpages: list[dict]) -> None:
-        """The tiles: the sections, then the subpages and the source code, in the header menu's order."""
+        """The tiles: the sections, then the subpages, in the header menu's order."""
         expected = [f"#{section}" for section in sections] + [subpage["href"] for subpage in subpages]
         actual = self.get_menu_tile_addresses()
         self._logger.info(f"Checking the {len(expected)} tiles around the core against the header menu.")
         try:
             assert len(actual) == len(expected), f"{len(actual)} tiles around the core, expected {len(expected)}: {actual}"
-            # (the source code's address: its start, the repository's own name may change)
             wrong = [(a, e) for a, e in zip(actual, expected, strict=True) if not a.startswith(e)]
             assert not wrong, f"Tiles out of the header menu's order (tile, expected): {wrong}"
         except AssertionError as e:

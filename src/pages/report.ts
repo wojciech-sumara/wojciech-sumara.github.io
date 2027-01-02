@@ -3,11 +3,10 @@ import '../styles/sections.css';
 import '../styles/terminal.css';
 import '../styles/report.css';
 
-import { profile } from '../content/profile';
 import type { Lang } from '../content/types';
 import { initReveal } from '../fx/reveal';
 import { onLangChange, t } from '../i18n';
-import { esc, ext, icons, tx, ui } from '../render/html';
+import { esc, tx, ui } from '../render/html';
 import { areaScore, loadReport, passedCount, type Report, type TestArea, type TestRow } from '../report/data';
 import { performancePanel } from '../report/performance';
 import type { TextKey } from '../content/texts';
@@ -28,8 +27,12 @@ const TITLES_PL: Record<string, string> = {
   'A name made of spaces only counts as empty: the form does not send the message.':
     'Imię złożone z samych spacji liczy się jako puste: formularz nie wysyła wiadomości.',
   'Every link of the menu leads to a section of the home page.': 'Każdy link w menu prowadzi do sekcji strony głównej.',
-  'The "More" menu lists the learning log, the test report, the accessibility statement and the source code.':
-    'Menu „Więcej” zawiera dziennik nauki, raport testów, deklarację dostępności i kod źródłowy.',
+  "The agent in the home page's AI section types its task line by line once it is scrolled to.":
+    'Agent w sekcji o AI na stronie głównej wypisuje swoje zadanie linia po linii, gdy sekcja pojawi się na ekranie.',
+  "With reduced motion the agent's task in the home page's AI section is shown at once.":
+    'Przy ograniczonym ruchu zadanie agenta w sekcji o AI na stronie głównej widać od razu.',
+  'The "More" menu lists the subpages: the learning log, AI, the test report, under the hood and the accessibility statement.':
+    'Menu „Więcej” zawiera podstrony: dziennik nauki, AI, raport testów, „Pod maską” i deklarację dostępności.',
   'Switching to Polish changes the texts and stays after reloading the page.':
     'Przełączenie na polski zmienia teksty i zostaje po przeładowaniu strony.',
   'A link with ?lang=pl opens the site in Polish.': 'Link z ?lang=pl otwiera stronę po polsku.',
@@ -179,6 +182,27 @@ const TITLES_PL: Record<string, string> = {
     '„Pod maską” wymienia urządzenia, na których działają testy (e2e/config/site.yaml), z ich silnikami przeglądarek i rozmiarami ekranu.',
   'The example of a missing address on "Under the hood" leads to the "Signal lost" page, which writes the address back.':
     'Przykład nieistniejącego adresu na „Pod maską” prowadzi do strony „Utracono sygnał”, która wypisuje ten adres.',
+  // the AI page
+  '"More" in the menu opens the AI page, with all its parts, in the language chosen on the site.':
+    '„Więcej” w menu otwiera stronę o AI, ze wszystkimi częściami, w języku wybranym na stronie.',
+  'At the top of the AI page a point of light bursts and its particles settle into a living neural network, which can be played again.':
+    'Na górze strony o AI punkt światła wybucha, a jego cząsteczki układają się w żywą sieć neuronową, którą można odtworzyć jeszcze raz.',
+  'With reduced motion the neural network at the top of the AI page is drawn at once, finished and still.':
+    'Przy ograniczonym ruchu sieć neuronowa na górze strony o AI jest rysowana od razu, gotowa i nieruchoma.',
+  'The history of AI lights up event by event while scrolling, the year beside it counting on; the AI winters are marked.':
+    'Historia AI zapala się wydarzenie po wydarzeniu podczas przewijania, a rok obok niej odlicza dalej; zimy AI są oznaczone.',
+  'The small network of the AI page tells a real bug from a flaky test by its inputs, and a screen reader hears the answer.':
+    'Mała sieć na stronie o AI odróżnia prawdziwy błąd od niestabilnego testu po swoich wejściach, a czytnik ekranu słyszy odpowiedź.',
+  'The tokenizer of the AI page cuts a sentence into numbered tokens as it is typed, and the map of meanings lights up the words it knows.':
+    'Tokenizer na stronie o AI tnie zdanie na ponumerowane tokeny w trakcie pisania, a mapa znaczeń zapala słowa, które zna.',
+  'The mini model of the AI page learns in the browser (its loss falls), then answers a question word by word and shows the words it weighed.':
+    'Mini model na stronie o AI uczy się w przeglądarce (jego strata spada), potem odpowiada na pytanie słowo po słowie i pokazuje słowa, które rozważał.',
+  'The agent of the AI page runs round its loop (plan, act, observe, decide) through its task line by line, says it is done and can run again.':
+    'Agent na stronie o AI krąży po swojej pętli (planuj, działaj, obserwuj, oceń) przez zadanie linia po linii, mówi, że skończył, i może ruszyć od nowa.',
+  'With reduced motion the agent\'s whole task on the AI page is shown at once, done.':
+    'Przy ograniczonym ruchu całe zadanie agenta na stronie o AI jest pokazane od razu, zakończone.',
+  'Without JavaScript the AI page shows all its parts at once: a still picture of the network, the whole timeline and the agent\'s task; what needs scripts is hidden.':
+    'Bez JavaScriptu strona o AI pokazuje od razu wszystkie części: nieruchomy obraz sieci, całą oś czasu i zadanie agenta; to, co wymaga skryptów, jest ukryte.',
 };
 
 const root = document.querySelector<HTMLElement>('[data-report]');
@@ -236,22 +260,15 @@ function pipeline(): string {
         <span class="pipeline__desc">${ui(desc)}</span>
       </li>`,
   ).join('');
-  const workflow = profile.repo ? ext(`${profile.repo}/blob/main/.github/workflows/deploy.yml`, `deploy.yml${icons.external}`) : '';
   return `
     <h2 class="subhead rv">${ui('report.pipeline')}</h2>
-    <ol class="pipeline rv">${steps}</ol>
-    ${workflow ? `<p class="report-note rv">${workflow}</p>` : ''}`;
-}
-
-function codeLink(): string {
-  return profile.repo ? ext(`${profile.repo}/tree/main/e2e`, `${ui('report.viewCode')}${icons.external}`) : '';
+    <ol class="pipeline rv">${steps}</ol>`;
 }
 
 function renderPending(): string {
   return `
     <p class="report-status report-status--pending rv"><span class="report-status__dot" aria-hidden="true"></span>${ui('report.pending')}</p>
-    ${pipeline()}
-    <p class="report-links rv">${codeLink()}</p>`;
+    ${pipeline()}`;
 }
 
 function renderReport(r: Report): string {
@@ -322,7 +339,7 @@ function renderReport(r: Report): string {
     </div>`;
 
   const meta = [
-    r.commit ? `${ui('report.commit')} ${r.commitUrl ? ext(r.commitUrl, esc(r.commit), 'report-meta__link') : esc(r.commit)}` : '',
+    r.commit ? `${ui('report.commit')} ${esc(r.commit)}` : '',
     `${ui('report.generated')} ${when(r.generated)}`,
     r.runner?.pytest ? `pytest ${esc(r.runner.pytest)}` : '',
     r.runner?.playwright ? `Playwright ${esc(r.runner.playwright)}` : '',
@@ -352,10 +369,6 @@ function renderReport(r: Report): string {
     </div>
     ${performancePanel(r)}
     ${pipeline()}
-    <p class="report-links rv">
-      ${r.runUrl ? ext(r.runUrl, `${ui('report.viewRun')}${icons.external}`) : ''}
-      ${codeLink()}
-    </p>
     <p class="report-meta rv">${meta.join(' · ')}</p>`;
 }
 

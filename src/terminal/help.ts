@@ -11,7 +11,7 @@ export const TERMINAL_HELP: TerminalCommand[] = [
   { cmd: 'help', desc: { en: 'list the commands (also: ?)', pl: 'lista komend (także: ?)' } },
   { cmd: 'whoami', desc: { en: 'who I am, in short', pl: 'kim jestem, w skrócie' } },
   { cmd: 'skills', desc: { en: 'my skills by area', pl: 'umiejętności według obszarów' } },
-  { cmd: 'courses', desc: { en: 'my security learning path', pl: 'moja ścieżka nauki bezpieczeństwa' } },
+  { cmd: 'courses', desc: { en: 'my learning paths: security and AI', pl: 'moje ścieżki nauki: bezpieczeństwo i AI' } },
   { cmd: 'log', desc: { en: 'the latest notes (also: notes)', pl: 'najnowsze notatki (także: notes)' } },
   { cmd: 'tests', desc: { en: 'results of this site’s own tests', pl: 'wyniki testów tej strony' } },
   { cmd: 'contact', desc: { en: 'e-mail and profiles', pl: 'e-mail i profile' } },

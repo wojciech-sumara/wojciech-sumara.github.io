@@ -43,8 +43,6 @@ export interface TechSection {
   links?: Array<{ label: Text; href: string; external?: boolean }>;
 }
 
-const REPO = 'https://github.com/wojciech-sumara/wojciech-sumara.github.io';
-
 export const tech = {
   lead: {
     en: 'How this site is built, tested and published: the technology, the 3D core, the tests and the security behind every version that goes live. The numbers of tests come from the run that published this version.',
@@ -141,7 +139,7 @@ export const tech = {
       en: [
         'Hand-written GLSL shaders for the rings, the orbits, the particles and the glass eye, with a bloom glow.',
         'A boot sequence once per tab, then a dim standby tower; “Activate core” drops the rings into place and opens the eye.',
-        'One line in the page’s language, spoken by free text-to-speech voices (Piper, CC0; Chatterbox, MIT); the light follows the voice.',
+        'One line in the page’s language, spoken by free text-to-speech voices (Piper, CC0; Chatterbox, MIT), no real person’s voice recorded or imitated; the light follows the voice.',
         'It beats once every five seconds and only turns its eye toward the cursor.',
         'Smooth on ordinary laptops: no multisampling, a lower resolution when frames come late, no drawing while it is off screen (a test measures it).',
         'Without WebGL, a still picture of the core takes its place.',
@@ -149,16 +147,13 @@ export const tech = {
       pl: [
         'Ręcznie pisane shadery GLSL dla pierścieni, orbit, cząsteczek i szklanego oka, z poświatą (bloom).',
         'Sekwencja startowa raz na kartę, potem przygaszona wieża w czuwaniu; „Aktywuj rdzeń” składa pierścienie i otwiera oko.',
-        'Jedno zdanie w języku strony, mówione darmowymi głosami syntezy mowy (Piper, CC0; Chatterbox, MIT); światło podąża za głosem.',
+        'Jedno zdanie w języku strony, mówione darmowymi głosami syntezy mowy (Piper, CC0; Chatterbox, MIT), bez nagrywania ani naśladowania głosu prawdziwej osoby; światło podąża za głosem.',
         'Bije raz na pięć sekund i tylko obraca oko w stronę kursora.',
         'Płynny na zwykłych laptopach: bez multisamplingu, niższa rozdzielczość, gdy klatki się spóźniają, i żadnego rysowania poza ekranem (test to mierzy).',
         'Bez WebGL jego miejsce zajmuje nieruchomy obraz rdzenia.',
       ],
     },
-    links: [
-      { label: { en: 'See the core', pl: 'Zobacz rdzeń' }, href: '../' },
-      { label: { en: 'Where the voice comes from', pl: 'Skąd jest głos' }, href: `${REPO}/blob/main/docs/voice.md`, external: true },
-    ],
+    links: [{ label: { en: 'See the core', pl: 'Zobacz rdzeń' }, href: '../' }],
   } as TechSection,
 
   tests: {
@@ -221,10 +216,7 @@ export const tech = {
       en: 'No test run yet: the numbers appear after the first deployment.',
       pl: 'Nie było jeszcze przebiegu testów: liczby pojawią się po pierwszej publikacji.',
     } as Text,
-    links: [
-      { label: { en: 'Open the test report', pl: 'Otwórz raport testów' }, href: '../report/' },
-      { label: { en: 'The tests on GitHub', pl: 'Testy na GitHubie' }, href: `${REPO}/tree/main/e2e`, external: true },
-    ],
+    links: [{ label: { en: 'Open the test report', pl: 'Otwórz raport testów' }, href: '../report/' }],
   },
 
   devices: {
@@ -338,12 +330,11 @@ export const tech = {
       {
         title: { en: 'No personal data in the code', pl: 'Bez danych osobowych w kodzie' },
         text: {
-          en: 'Every run scans the repository for e-mail addresses and hidden characters before anything else.',
-          pl: 'Każdy przebieg najpierw skanuje repozytorium w poszukiwaniu adresów e-mail i ukrytych znaków.',
+          en: 'Every run scans the code for e-mail addresses and hidden characters before anything else.',
+          pl: 'Każdy przebieg najpierw skanuje kod w poszukiwaniu adresów e-mail i ukrytych znaków.',
         },
       },
     ],
-    links: [{ label: { en: 'What GitHub Pages cannot do', pl: 'Czego GitHub Pages nie potrafi' }, href: `${REPO}#security`, external: true }],
   } as TechSection,
 
   privacy: {

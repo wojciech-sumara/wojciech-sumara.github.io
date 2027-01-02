@@ -1,6 +1,5 @@
-import { profile } from '../content/profile';
 import type { TextKey } from '../content/texts';
-import { delay, esc, ext, icons, ui } from '../render/html';
+import { delay, esc, ui } from '../render/html';
 import type { Budgets, Measured, Report, TestRow } from './data';
 
 /** The pages of the performance tests, by the id of their test (e2e/tests/performance_tests), in page order. */
@@ -9,6 +8,8 @@ const PAGE_NAMES: Record<string, TextKey> = {
   'learning-log': 'nav.log',
   report: 'nav.report',
   accessibility: 'nav.a11y',
+  tech: 'nav.tech',
+  ai: 'nav.ai',
 };
 
 interface Meter {
@@ -108,11 +109,10 @@ export function performancePanel(r: Report): string {
   // known pages in page order, then any other
   const pages = [...Object.keys(PAGE_NAMES).filter((page) => measuredPages.has(page)), ...[...measuredPages].filter((page) => !PAGE_NAMES[page])];
   const cards = pages.map((page, i) => pageCard(page, measured.filter((x) => (x.variant ?? '') === page), budgets, devices, i)).join('');
-  const budgetsLink = profile.repo ? ext(`${profile.repo}/blob/main/e2e/config/performance.yaml`, `${ui('perf.budgets')}${icons.external}`) : '';
   return `
     <section class="perf" aria-labelledby="report-perf">
       <h2 class="subhead rv" id="report-perf">${ui('perf.title')}</h2>
-      <p class="perf__lead rv">${ui('perf.lead')} ${budgetsLink}</p>
+      <p class="perf__lead rv">${ui('perf.lead')}</p>
       <ul class="perf-grid">${cards}
       </ul>
       ${coreCard(measured.filter((x) => x.measured?.core_draws), devices)}

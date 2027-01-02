@@ -12,7 +12,10 @@ web_vitals:
 # accessibility statement) grew with the tests in WebKit and Firefox (267 instead of 152), the pages hold their text
 # (readable without JavaScript), and every page has the frame guard script. "Under the hood" (tech/), added the same
 # day: 335 KB / 44 KB / 14 (the report data, its text and its particle diagram); its core of falling particles then
-# raised the scripts to 49 KB.
+# raised the scripts to 49 KB. The AI page (ai/), added on 2 January 2027: 422 KB / 116 KB / 16 (its text, the network
+# drawn into the page for the first paint, and the scripts of its animations and demos; the script holds the page's
+# text as well, which the tokenizer learns from). The mini model's trainer (a worker, about 40 KB) loads only when
+# training starts, so it does not count here.
 # Certificate scans load only when their preview opens, so they do not count here.
 page_weight:
   home: { total_kb: 1150, script_kb: 780, requests: 24 }
@@ -20,3 +23,4 @@ page_weight:
   report: { total_kb: 350, script_kb: 72, requests: 16 }
   accessibility: { total_kb: 310, script_kb: 42, requests: 15 }
   tech: { total_kb: 400, script_kb: 55, requests: 17 }
+  ai: { total_kb: 510, script_kb: 140, requests: 19 }

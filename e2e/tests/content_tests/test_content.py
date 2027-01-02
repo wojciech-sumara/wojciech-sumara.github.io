@@ -21,6 +21,7 @@ PAGES = load_page_addresses()
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
     ],
 )
 def test_no_placeholders_left(site_test_page, address):

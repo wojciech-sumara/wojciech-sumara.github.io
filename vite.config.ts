@@ -8,6 +8,7 @@ import { ui } from './src/render/html';
 import { renderLearning } from './src/render/learning';
 import { renderPrivacy } from './src/render/privacy';
 import { renderStatement } from './src/render/statement';
+import { renderAi } from './src/render/ai';
 import { renderTech, type UnitRun } from './src/render/tech';
 import { renderFooter } from './src/shell/footer';
 import { header } from './src/shell/header';
@@ -23,6 +24,7 @@ const PAGES: Record<string, string> = {
   '/accessibility/index.html': 'accessibility/',
   '/privacy/index.html': 'privacy/',
   '/tech/index.html': 'tech/',
+  '/ai/index.html': 'ai/',
 };
 
 /**
@@ -50,7 +52,7 @@ const CSP = [
  * only bring it to life): the shared header (src/shell/header.ts) in place of <!--header-->, "Now learning"
  * (src/render/learning.ts) in place of <!--learning:hud--> and <!--learning:hero-->, the sections of the home page
  * (<!--sections-->), the accessibility statement (<!--statement-->), the privacy notice (<!--privacy-->), "Under the
- * hood" (<!--tech-->, with the number of unit tests of the latest npm test run), the footer,
+ * hood" (<!--tech-->, with the number of unit tests of the latest npm test run), the AI page (<!--ai-->), the footer,
  * and on the pages that cannot work without JavaScript (the learning log, the test report) a note saying so
  * (<!--noscript-->). Nothing written here may contain the whole contact e-mail address (src/contact.ts adds it).
  */
@@ -71,6 +73,7 @@ function sharedHeader(): Plugin {
           .replace('<!--statement-->', () => renderStatement())
           .replace('<!--privacy-->', () => renderPrivacy())
           .replace('<!--tech-->', () => renderTech(unitRun()))
+          .replace('<!--ai-->', () => renderAi())
           .replace('<!--noscript-->', () => noscript)
           .replace('<footer class="footer" data-footer></footer>', () => `<footer class="footer" data-footer>${renderFooter(page)}</footer>`);
       },
@@ -262,6 +265,8 @@ export default defineConfig({
   // several pages (no fallback to index.html for unknown addresses: GitHub Pages shows 404.html)
   appType: 'mpa',
   plugins: [sharedHeader(), siteFiles(), pageHead(), githubPagesNotFound()],
+  // the mini model of the AI page learns in a worker (src/ai/trainer.worker.ts), an ES module like the pages' scripts
+  worker: { format: 'es' },
   build: {
     target: 'es2020',
     chunkSizeWarningLimit: 800,
@@ -273,6 +278,7 @@ export default defineConfig({
         accessibility: 'accessibility/index.html',
         privacy: 'privacy/index.html',
         tech: 'tech/index.html',
+        ai: 'ai/index.html',
         notFound: '404.html',
       },
     },

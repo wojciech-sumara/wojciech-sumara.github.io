@@ -25,6 +25,7 @@ SECURITY_TXT = ".well-known/security.txt"
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
         pytest.param("404.html", id="404"),
     ],
 )
@@ -42,6 +43,7 @@ def test_page_declares_content_security_policy(site_controller, address):
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
         pytest.param("404.html", id="404"),
     ],
 )

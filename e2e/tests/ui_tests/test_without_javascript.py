@@ -1,12 +1,13 @@
 """
 The site without JavaScript (turned off, blocked, or a script that failed to load): the pages are written while
-building, so the home page, the accessibility statement, the privacy notice and "Under the hood" can be read, and the
-contact form is sent by the browser itself. The learning log and the test report need JavaScript and say so.
+building, so the home page, the accessibility statement, the privacy notice, "Under the hood" and the AI page can be
+read, and the contact form is sent by the browser itself. The learning log and the test report need JavaScript and say so.
 """
 
 import pytest
 
 from pages.accessibility_statement_page import AccessibilityStatementPage
+from pages.ai_page import AiPage
 from pages.home_page import HomePage
 from pages.privacy_page import PrivacyPage
 from pages.site_layout_page import SiteLayoutPage
@@ -68,6 +69,16 @@ def test_tech_page_can_be_read_without_javascript(site_test_page):
     tech.check_page_is_shown(SITE["tech"]["title"]["en"], SITE["tech"]["parts"])
     tech.check_pipeline_needs_no_javascript(SITE["tech"]["pipeline_stages"]["en"])
     tech.check_core_needs_no_javascript()
+    layout.check_nothing_waits_to_be_revealed()
+
+
+def test_ai_page_can_be_read_without_javascript(site_test_page):
+    """Without JavaScript the AI page shows all its parts at once: a still picture of the network, the whole timeline and the agent's task; what needs scripts is hidden."""
+    ai = AiPage(site_test_page)
+    layout = SiteLayoutPage(site_test_page)
+    ai.open()
+    ai.check_page_is_shown(SITE["ai"]["title"]["en"], SITE["ai"]["parts"])
+    ai.check_readable_without_javascript(SITE["ai"]["agent_lines"])
     layout.check_nothing_waits_to_be_revealed()
 
 

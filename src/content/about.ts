@@ -12,18 +12,18 @@ export const about: {
   bio: {
     en: [
       '[Who you are in 2–3 sentences, e.g. “I am a QA engineer who …”.]',
-      '[What drives you and where you are heading, e.g. towards application security testing.]',
+      '[What drives you and where you are heading, e.g. towards AI QA, agentic QA and application security testing.]',
     ],
     pl: [
       '[Kim jesteś w 2–3 zdaniach, np. „Jestem QA engineerem, który …”.]',
-      '[Co Cię napędza i dokąd zmierzasz, np. w stronę testów bezpieczeństwa aplikacji.]',
+      '[Co Cię napędza i dokąd zmierzasz, np. w stronę AI QA, Agentic QA i testów bezpieczeństwa aplikacji.]',
     ],
   },
 
   idCard: [
     { label: { en: 'Name', pl: 'Imię i nazwisko' }, value: 'Wojciech Sumara' },
     { label: { en: 'Role', pl: 'Rola' }, value: 'QA Engineer' },
-    { label: { en: 'Focus', pl: 'Specjalizacja' }, value: { en: 'Quality · Security', pl: 'Jakość · Bezpieczeństwo' } },
+    { label: { en: 'Focus', pl: 'Specjalizacja' }, value: { en: 'Automation · AI · AI\u00a0agents · Cybersecurity', pl: 'Automatyzacja · AI · Agenci\u00a0AI · Cyberbezpieczeństwo' } },
     { label: { en: 'Base', pl: 'Lokalizacja' }, value: { en: '[City], Poland', pl: '[Miasto], Polska' } },
     { label: { en: 'Languages', pl: 'Języki' }, value: { en: 'Polish · English [level]', pl: 'polski · angielski [poziom]' } },
   ],

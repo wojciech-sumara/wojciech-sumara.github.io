@@ -18,6 +18,11 @@
 .timeline__node {
   background: var(--cyan);
 }
+/* the agent's log of the "AI in testing" section, which would type itself in: all of it at once */
+.agent-log__line {
+  opacity: 1;
+  clip-path: none;
+}
 
 /* "Under the hood": the numbers of the latest test run come with the scripts (hidden, not shown as missing); the
    outlines of the devices, which draw themselves as they scroll in, are drawn at once */
@@ -72,4 +77,10 @@
   .nav {
     display: none;
   }
+}
+
+/* the AI page: what works only with JavaScript (the network to try, the tokenizer, the mini model, buttons that replay
+   animations) is hidden; its text and still pictures stay (src/render/ai.ts) */
+[data-needs-js] {
+  display: none !important;
 }

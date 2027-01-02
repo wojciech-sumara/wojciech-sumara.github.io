@@ -2,7 +2,7 @@
 
 [![Test & deploy](https://github.com/wojciech-sumara/wojciech-sumara.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/wojciech-sumara/wojciech-sumara.github.io/actions/workflows/deploy.yml)
 
-Personal portfolio of a QA engineer who is moving into application security.
+Personal portfolio of a QA engineer: functional and non-functional testing (performance, accessibility, security), test automation, REST APIs, and AI and AI agents in testing. The repository is private: the site links to no code.
 
 **Live site: [wojciech-sumara.github.io](https://wojciech-sumara.github.io)** (English, with a Polish version)
 
@@ -21,8 +21,9 @@ Personal portfolio of a QA engineer who is moving into application security.
 - **English and Polish:** a switch in the header changes the language. The choice is remembered, and `?lang=pl` links straight to the Polish version.
 - **Many small animations:** a starfield with meteors, headings that decode themselves, cards that tilt toward the cursor, HUD readouts synced with the core's heartbeat, HUD brackets that lock onto whatever the mouse points at, a sonar ping on every click, a "More" menu that scans open, a tab title that calls you back when you switch tabs, and a radar on the "signal lost" 404 page.
 - **Under the hood:** [/tech/](https://wojciech-sumara.github.io/tech/) describes, on the site itself, how it is built, tested and published: the stack, the 3D core, the tests (with the numbers of the run that published the version), the browsers and devices, the contact form, security, privacy, SEO and the 404 page. Its diagram of the pipeline builds itself from particles, stage by stage, and then data packets run along it (a canvas behind the HTML; without JavaScript or with reduced motion, CSS draws it). Its miniature core is built by particles falling from above onto a glass sphere and three rings, which then tumble in 3D (a 2D canvas with a little perspective math, `src/tech/space.ts`; with reduced motion it is drawn at once, without JavaScript CSS draws it).
+- **AI, from a spark to agents:** [/ai/](https://wojciech-sumara.github.io/ai/) tells how artificial intelligence began, how neural networks and language models work, where AI is going, what AI agents are and what they mean for testing. It opens with a big bang: a point of light bursts and its particles settle into a neural network in 3D that comes alive (a 2D canvas, `src/ai/bigBang.ts`). The history lights up event by event while scrolling; a small network can be tried with sliders; a tokenizer learned from the page's own text (byte pair encoding) cuts any sentence into tokens; and a mini language model (a word-level neural network of about 16,000 parameters, `src/ai/model.ts`) learns from the page in a Web Worker, in a few seconds, then answers questions word by word, showing the words it weighed. No server and no API: nothing leaves the browser and nothing costs anything. An agent then works through a task round its loop of plan, act, observe and decide.
 - **Accessible:** honours `prefers-reduced-motion`, works with the keyboard (including a skip link), and shows a still version of the core when WebGL is not available. The [accessibility statement](https://wojciech-sumara.github.io/accessibility/) says what the site meets and shows the results of its latest accessibility scans.
-- **Works without JavaScript:** the pages are written while building, so with JavaScript turned off (or a script that failed to load) the home page, the accessibility statement and the privacy notice can still be read, and the contact form is sent by the browser itself. The scripts only bring the pages to life; the learning log and the test report, which need them, say so.
+- **Works without JavaScript:** the pages are written while building, so with JavaScript turned off (or a script that failed to load) the home page, the accessibility statement, the privacy notice, `/tech/` and `/ai/` can still be read, and the contact form is sent by the browser itself. The scripts only bring the pages to life; the learning log and the test report, which need them, say so.
 - **Secure by default:** a strict Content Security Policy (only the site's own scripts, no inline code) on every page, a referrer policy that gives other sites only the site's address, a guard against being shown in a frame of another site (clickjacking), and `/.well-known/security.txt` that says how to report a vulnerability. See [Security](#security) for what GitHub Pages cannot do.
 - **Private by design:** no cookies, no analytics, nothing loaded from other servers. The [privacy notice](https://wojciech-sumara.github.io/privacy/) says what happens to a message sent through the contact form (GDPR).
 - **Found by search engines:** a description, a canonical address and link preview tags on every page, links between the English and Polish versions (hreflang), `sitemap.xml` and `robots.txt` generated while building, and schema.org data about me on the home page.
@@ -44,7 +45,7 @@ npm run preview    # serve the built site (a missing address shows the 404 page,
 npm test           # unit tests (Vitest)
 ```
 
-The unit tests sit next to the code they test (`src/**/*.test.ts`): the terminal's commands (what a visitor types is printed as text), the contact form's checks, the Markdown of the notes (no HTML runs, no unsafe links), the language switch, the place of the core on the screen, the test report's numbers, the geometry of the particle diagram and the 3D math of the miniature core. `npm test` also writes its results to `.vitest/results.json` (not in the repository); the next `npm run build` shows their number on `/tech/`. The system tests are in `e2e/` (Python 3.13, pytest + Playwright): [e2e/README.md](e2e/README.md) shows how to install and run them.
+The unit tests sit next to the code they test (`src/**/*.test.ts`): the terminal's commands (what a visitor types is printed as text), the contact form's checks, the Markdown of the notes (no HTML runs, no unsafe links), the language switch, the place of the core on the screen, the test report's numbers, the geometry of the particle diagram, the 3D math of the miniature core, and the mini language model, the tokenizer and the network of the AI page. `npm test` also writes its results to `.vitest/results.json` (not in the repository); the next `npm run build` shows their number on `/tech/`. The system tests are in `e2e/` (Python 3.13, pytest + Playwright): [e2e/README.md](e2e/README.md) shows how to install and run them.
 
 ## Editing the content
 
@@ -58,10 +59,12 @@ All texts live in `src/content/`. Each text is written in both languages, as `{ 
 | `projects.ts` | projects |
 | `certificates.ts` | courses and certificates, with the file of each scan (`image`) |
 | `goals.ts` | goals |
+| `aiQa.ts` | the "AI and AI agents in testing" section, including the lines the agent's log types |
 | `security.ts` | the cybersecurity section, including the lines the terminal types |
 | `learning.ts` | "Now learning" in the hero: the course and its progress |
 | `accessibility.ts` | the accessibility statement |
 | `privacy.ts` | the privacy notice |
+| `ai.ts` | the AI page (`/ai/`): its history, how it works, agents and AI in testing; the mini model learns from these texts (all but the timeline's stories) |
 | `tech.ts` | "Under the hood" (`/tech/`): the pipeline, the stack, the core, the tests, the devices (keep them as in `e2e/config/site.yaml`: a test compares them), security, SEO |
 | `notes/` | the notes of the learning log (see below) |
 | `texts.ts` | menu, headings, buttons, form labels and the texts of the subpages |

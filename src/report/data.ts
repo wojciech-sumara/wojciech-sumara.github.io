@@ -48,8 +48,6 @@ export interface Report {
   runner?: { pytest?: string; playwright?: string; python?: string };
   ci: boolean;
   commit?: string;
-  commitUrl?: string;
-  runUrl?: string;
   runNumber?: string;
   projects: Array<{ name: string; device?: string; viewport?: string }>;
   budgets?: Budgets;

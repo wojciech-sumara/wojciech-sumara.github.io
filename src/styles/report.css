@@ -348,25 +348,12 @@
   letter-spacing: 0.04em;
 }
 
-.report-note {
-  margin: 1rem 0 0;
-  text-align: center;
-}
-.report-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  margin: 2.6rem 0 0;
-}
 .report-meta {
-  margin: 1.2rem 0 0;
+  margin: 2.6rem 0 0;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
-}
-.report-meta__link {
-  color: var(--cyan);
 }
 
 /* ------------------------------------------------------------ performance (what the performance stage measured) */

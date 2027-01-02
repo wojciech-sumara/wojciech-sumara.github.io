@@ -19,6 +19,7 @@ VOICE_LINES = load_site_data()["core"]["voice_lines"]
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
     ],
 )
 def test_page_is_served_as_html(site_controller, address):
@@ -35,6 +36,7 @@ def test_page_is_served_as_html(site_controller, address):
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
         pytest.param("404.html", id="404"),
     ],
 )

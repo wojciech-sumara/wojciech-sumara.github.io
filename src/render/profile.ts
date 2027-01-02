@@ -1,4 +1,5 @@
 import { about, skills } from '../content/about';
+import { agentLog, aiQa } from '../content/aiQa';
 import { experience } from '../content/experience';
 import { profile } from '../content/profile';
 import { security, terminalScript, type Course } from '../content/security';
@@ -131,6 +132,62 @@ function terminalHelp(): string {
           <p class="term-help__foot">${ui('term.run')}</p>
         </div>
       </div>`;
+}
+
+/**
+ * "AI and AI agents in testing": built like the Cybersecurity section (focus areas, the learning path, a link), with
+ * an agent's log in place of the terminal. Its lines type themselves in once it scrolls into view (CSS, career.css).
+ */
+export function renderAiQa(index: number): string {
+  const focus = aiQa.focus.map((f, i) => `<li class="chip chip--ai rv" ${delay(i, 50, 150)}>${tx(f)}</li>`).join('');
+  // when each line starts and how long it types (s): a pause after each one, a longer one after an action
+  let at = 0.4;
+  const lines = agentLog
+    .map(({ step, text }) => {
+      const typing = 0.15 + text.length * 0.012;
+      const start = at;
+      at += typing + (step === 'act' ? 0.55 : 0.35);
+      return { step, text, start, typing };
+    })
+    .map(
+      ({ step, text, start, typing }) => `
+            <li class="agent-log__line agent-log__line--${step}" style="--at: ${start.toFixed(2)}s; --typing: ${typing.toFixed(2)}s">
+              <span class="agent-log__step">${step === 'run' ? '$' : step === 'done' ? 'OK' : step}</span>
+              <span class="agent-log__text">${esc(text)}</span>
+            </li>`,
+    )
+    .join('');
+
+  return `
+  <section class="section section--aiqa" id="ai-qa">
+    ${sectionHead(index, 'sec.aiqa')}
+    <div class="aiqa">
+      <div class="aiqa__info">
+        <p class="aiqa__intro rv">${tx(aiQa.intro)}</p>
+        <h3 class="subhead rv">${ui('aiqa.focus')}</h3>
+        <ul class="chips">${focus}</ul>
+        <h3 class="subhead rv">${ui('aiqa.path')}</h3>
+        <ul class="courses">${aiQa.courses.map(course).join('')}</ul>
+        <a class="notes-cta panel rv" href="ai/">
+          <span class="notes-cta__icon" aria-hidden="true">${icons.neural}</span>
+          <span class="notes-cta__body">
+            <span class="notes-cta__title">${ui('aiqa.pageTitle')}</span>
+            <span class="notes-cta__text">${ui('aiqa.pageText')}</span>
+          </span>
+          <span class="notes-cta__go" aria-hidden="true">${icons.arrow}</span>
+        </a>
+      </div>
+      <div class="terminal agent-log panel rv" data-agent-log>
+        <div class="terminal__bar">
+          <span class="terminal__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="terminal__title">qa-agent — zsh</span>
+          <span class="agent-log__live" aria-hidden="true">agent</span>
+        </div>
+        <ol class="agent-log__lines">${lines}
+        </ol>
+      </div>
+    </div>
+  </section>`;
 }
 
 export function renderSecurity(index: number): string {

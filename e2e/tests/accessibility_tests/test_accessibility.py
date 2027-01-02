@@ -23,6 +23,7 @@ PANEL = load_site_data()["core"]["menu_panel"]
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
         pytest.param(PAGES["404"], id="404", marks=pytest.mark.expects_not_found),
     ],
 )

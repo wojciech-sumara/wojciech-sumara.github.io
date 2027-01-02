@@ -20,7 +20,7 @@ export const projects: Project[] = [
       pl: 'Interaktywna strona z rdzeniem WebGL śledzącym kursor w czasie rzeczywistym, dwujęzyczną treścią i automatycznymi testami w CI.',
     },
     tags: ['Three.js', 'GLSL', 'TypeScript', 'Vite', 'Playwright', 'GitHub Actions'],
-    github: 'https://github.com/wojciech-sumara/wojciech-sumara.github.io',
+    github: '',
     demo: '',
     report: 'report/',
   },

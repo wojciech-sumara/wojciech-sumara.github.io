@@ -118,7 +118,7 @@ describe('commands', () => {
 
   it('"ls" lists the sections, the subpages and a bait file', async () => {
     const out = (await run('ls')).text();
-    for (const item of ['about/', 'contact/', 'log/', 'report/', 'tech/', 'secrets.txt']) expect(out).toContain(item);
+    for (const item of ['about/', 'contact/', 'log/', 'ai/', 'report/', 'tech/', 'secrets.txt']) expect(out).toContain(item);
   });
 
   it('"cat secrets.txt" is denied', async () => {

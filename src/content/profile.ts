@@ -13,8 +13,6 @@ export const profile = {
   email: { user: 'wojtek22it', domain: 'gmail.com' },
   linkedin: 'https://www.linkedin.com/in/wojciech-sumara/',
   github: 'https://github.com/wojciech-sumara',
-  /** Repository with the code of this site (footer link, links on the test report page). */
-  repo: 'https://github.com/wojciech-sumara/wojciech-sumara.github.io',
   /**
    * The address of the published site, ending with "/". The only place it is written: the build puts it into
    * the pages (canonical address, link previews), sitemap.xml, robots.txt and security.txt.

@@ -21,6 +21,7 @@ VITALS_PAGES = [
     pytest.param(PAGES["report"], id="report"),
     pytest.param(PAGES["accessibility"], id="accessibility"),
     pytest.param(PAGES["tech"], id="tech"),
+    pytest.param(PAGES["ai"], id="ai"),
 ]
 WEIGHT_PAGES = [
     pytest.param(PAGES["home"], BUDGETS.page_weight["home"], id="home"),
@@ -28,6 +29,7 @@ WEIGHT_PAGES = [
     pytest.param(PAGES["report"], BUDGETS.page_weight["report"], id="report"),
     pytest.param(PAGES["accessibility"], BUDGETS.page_weight["accessibility"], id="accessibility"),
     pytest.param(PAGES["tech"], BUDGETS.page_weight["tech"], id="tech"),
+    pytest.param(PAGES["ai"], BUDGETS.page_weight["ai"], id="ai"),
 ]
 
 

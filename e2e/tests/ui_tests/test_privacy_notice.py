@@ -34,6 +34,7 @@ def test_privacy_notice_opens_from_contact_form(site_test_page, lang):
         pytest.param(PAGES["accessibility"], id="accessibility"),
         pytest.param(PAGES["privacy"], id="privacy"),
         pytest.param(PAGES["tech"], id="tech"),
+        pytest.param(PAGES["ai"], id="ai"),
         pytest.param(PAGES["404"], id="404", marks=pytest.mark.expects_not_found),
     ],
 )

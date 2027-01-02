@@ -14,6 +14,7 @@ SITE_PAGES = [
     pytest.param(PAGES["accessibility"], id="accessibility"),
     pytest.param(PAGES["privacy"], id="privacy"),
     pytest.param(PAGES["tech"], id="tech"),
+    pytest.param(PAGES["ai"], id="ai"),
 ]
 
 

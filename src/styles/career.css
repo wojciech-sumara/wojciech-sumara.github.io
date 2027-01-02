@@ -388,6 +388,153 @@ html.is-locked {
 }
 
 
+/* ============================================================ AI and AI agents in testing */
+
+.aiqa {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+.aiqa__intro {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+}
+.aiqa__info .subhead {
+  margin-top: 2.2rem;
+}
+.chip--ai {
+  border-color: rgba(181, 156, 255, 0.32);
+  background: rgba(181, 156, 255, 0.06);
+}
+.chip--ai:hover {
+  border-color: #b59cff;
+  background-color: rgba(181, 156, 255, 0.14);
+  box-shadow: 0 0 16px rgba(181, 156, 255, 0.3);
+}
+
+/* the agent's log (the terminal's frame, terminal.css): its lines type themselves in, one after another, once it
+   scrolls into view; each line's start (--at) and typing time (--typing) come from src/render/profile.ts */
+.aiqa .agent-log {
+  position: sticky;
+  top: 6rem;
+}
+.agent-log__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.agent-log__live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8dff9a;
+  box-shadow: 0 0 8px #8dff9a;
+  animation: blink 1.2s ease-in-out infinite;
+}
+.agent-log__lines {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 1.1rem 1.2rem 1.4rem;
+  list-style: none;
+  color: #9fd9ea;
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 1vw, 0.8rem);
+  line-height: 1.6;
+}
+.agent-log__line {
+  display: grid;
+  grid-template-columns: 4.8rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: baseline;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+.agent-log.is-in .agent-log__line {
+  animation: agent-type var(--typing, 0.5s) steps(26, end) var(--at, 0s) forwards;
+}
+.agent-log__step {
+  color: var(--muted);
+  font-size: 0.86em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.agent-log__text {
+  overflow-wrap: anywhere;
+}
+.agent-log__line--run .agent-log__text {
+  color: #e8fcff;
+}
+.agent-log__line--plan .agent-log__step {
+  color: var(--cyan);
+}
+.agent-log__line--act .agent-log__step,
+.agent-log__line--act .agent-log__text {
+  color: var(--amber);
+}
+.agent-log__line--observe .agent-log__step {
+  color: #8dff9a;
+}
+.agent-log__line--decide .agent-log__step {
+  color: #b59cff;
+}
+.agent-log__line--done .agent-log__step,
+.agent-log__line--done .agent-log__text {
+  color: #8dff9a;
+  text-shadow: 0 0 10px rgba(141, 255, 154, 0.45);
+}
+/* a caret blinking after the last line */
+.agent-log__line--done .agent-log__text::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.35em;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: blink 1s steps(2, jump-none) infinite;
+}
+@keyframes agent-type {
+  from {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* less motion: the whole log at once */
+@media (prefers-reduced-motion: reduce) {
+  .agent-log__line {
+    opacity: 1;
+    clip-path: none;
+  }
+  .agent-log.is-in .agent-log__line {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .aiqa {
+    grid-template-columns: 1fr;
+  }
+  .aiqa .agent-log {
+    position: relative;
+    top: 0;
+  }
+}
+
 /* ============================================================ cybersecurity */
 
 .security {

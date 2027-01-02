@@ -38,10 +38,10 @@ const SECTIONS: Item[] = NAV.map(({ key, href }) => ({
 /** "More" items: a shorter label on the tile (their arc is short) and the panel's text. */
 const MORE_TEXTS: Partial<Record<TextKey, { tile: TextKey; text: TextKey }>> = {
   'nav.log': { tile: 'menu.tile.log', text: 'menu.log' },
+  'nav.ai': { tile: 'menu.tile.ai', text: 'menu.ai' },
   'nav.report': { tile: 'menu.tile.report', text: 'menu.report' },
   'nav.tech': { tile: 'menu.tile.tech', text: 'menu.tech' },
   'nav.a11y': { tile: 'menu.tile.a11y', text: 'menu.a11y' },
-  'nav.source': { tile: 'menu.tile.source', text: 'menu.source' },
 };
 const SUBPAGES: Item[] = MORE.filter(({ href, key }) => href && MORE_TEXTS[key]).map(({ key, href, external }) => ({
   href,
@@ -173,7 +173,8 @@ export class CoreMenu {
     const mid = (r0 + r1) / 2;
     const font = getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace';
     const base = Math.min(12, Math.max(9.5, R * 0.032));
-    const pad = base * 0.85;
+    /** the room on each side of a label, as a share of its font size */
+    const PAD = 0.85;
     const gap = 3;
     const labels = groups.map((g) => g.items.map((item) => say(item.tile).toLocaleUpperCase(lang)));
     const widthAt = (label: string, size: number) => {
@@ -181,12 +182,16 @@ export class CoreMenu {
       this.measure.font = `500 ${size}px ${font}`;
       return this.measure.measureText(label).width + label.length * size * 0.14;
     };
+    // where an arc is short, the labels and the room around them shrink together (so the labels shrink as little as
+    // they can): the arc's length over what its tiles take per pixel of font size
     let size = base;
     groups.forEach((g, gi) => {
-      const room = rad(g.to - g.from) * mid - g.items.length * 2 * pad - (g.items.length - 1) * gap;
-      const need = labels[gi].reduce((sum, label) => sum + widthAt(label, base), 0);
-      size = Math.min(size, (base * room) / need);
+      const n = g.items.length;
+      const span = rad(g.to - g.from) * mid - (n - 1) * gap;
+      const perPixel = labels[gi].reduce((sum, label) => sum + widthAt(label, base), 0) / base + 2 * PAD * n;
+      size = Math.min(size, span / perPixel);
     });
+    const pad = size * PAD;
     this.root.classList.toggle('core-menu--off', size < MIN_FONT);
 
     let svg = '';

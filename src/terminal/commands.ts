@@ -1,5 +1,6 @@
 import { skills } from '../content/about';
 import { emailAddress, profile } from '../content/profile';
+import { aiQa } from '../content/aiQa';
 import { security } from '../content/security';
 import { getLang, setLang } from '../i18n';
 import { setTeam } from '../fx/team';
@@ -67,14 +68,21 @@ const COMMANDS = new Map<string, Run>(
     },
 
     courses(_, term) {
-      for (const c of security.courses) {
-        const state =
-          c.status === 'done' ? 'DONE' : c.status === 'planned' ? 'PLAN' : `${String(c.progress ?? 0).padStart(3)}%`;
-        const meta = [c.provider, c.year].filter(Boolean).map((v) => esc(v ?? '')).join(' · ');
-        term.print(
-          `${esc(`[${state}]`)} ${tx(c.name)} ${dim(`· ${meta}`)}`,
-          c.status === 'done' ? 't-ok' : c.status === 'planned' ? 't-dim' : 't-log',
-        );
+      const paths = [
+        { title: ui('sec.security'), courses: security.courses },
+        { title: ui('sec.aiqa'), courses: aiQa.courses },
+      ];
+      for (const path of paths) {
+        term.print(key(`▸ ${path.title}`));
+        for (const c of path.courses) {
+          const state =
+            c.status === 'done' ? 'DONE' : c.status === 'planned' ? 'PLAN' : `${String(c.progress ?? 0).padStart(3)}%`;
+          const meta = [c.provider, c.year].filter(Boolean).map((v) => esc(v ?? '')).join(' · ');
+          term.print(
+            `${esc(`[${state}]`)} ${tx(c.name)} ${dim(`· ${meta}`)}`,
+            c.status === 'done' ? 't-ok' : c.status === 'planned' ? 't-dim' : 't-log',
+          );
+        }
       }
     },
 
@@ -143,9 +151,9 @@ const COMMANDS = new Map<string, Run>(
     },
 
     ls(_, term) {
-      const sections = ['about', 'experience', 'projects', 'certificates', 'goals', 'security', 'contact'];
+      const sections = ['about', 'experience', 'projects', 'certificates', 'goals', 'ai-qa', 'security', 'contact'];
       const items = sections.map((id) => link(`#${id}`, `${id}/`));
-      items.push(link('log/', 'log/'), link('report/', 'report/'), link('tech/', 'tech/'), '<span class="t-bad">secrets.txt</span>');
+      items.push(link('log/', 'log/'), link('ai/', 'ai/'), link('report/', 'report/'), link('tech/', 'tech/'), '<span class="t-bad">secrets.txt</span>');
       term.print(items.join('  '));
     },
 

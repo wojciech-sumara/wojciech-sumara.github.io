@@ -6,6 +6,7 @@
     "projects",
     "certificates",
     "goals",
+    "ai-qa",
     "security",
     "contact"
   ],
@@ -15,6 +16,7 @@
     "projects",
     "certificates",
     "goals",
+    "ai-qa",
     "security",
     "contact"
   ],
@@ -25,6 +27,13 @@
         "pl": "Dziennik nauki"
       },
       "href": "log/"
+    },
+    {
+      "title": {
+        "en": "AI",
+        "pl": "AI"
+      },
+      "href": "ai/"
     },
     {
       "title": {
@@ -46,20 +55,16 @@
         "pl": "Deklaracja dostępności"
       },
       "href": "accessibility/"
-    },
-    {
-      "title": {
-        "en": "Source code",
-        "pl": "Kod źródłowy"
-      },
-      "href": "https://github.com/"
     }
   ],
   "polish_texts": {
     "nav.about": "O mnie",
     "nav.certificates": "Kursy",
     "nav.contact": "Kontakt",
-    "hero.role": "QA Engineer · Bezpieczeństwo aplikacji"
+    "hero.role": "QA Engineer · Jakość, automatyzacja i AI"
+  },
+  "ai_qa": {
+    "agent_lines": 10
   },
   "pages": {
     "home": "./",
@@ -68,6 +73,7 @@
     "accessibility": "accessibility/",
     "privacy": "privacy/",
     "tech": "tech/",
+    "ai": "ai/",
     "404": "this-address-does-not-exist/"
   },
   "tab_titles": {
@@ -80,7 +86,8 @@
     "report",
     "accessibility",
     "privacy",
-    "tech"
+    "tech",
+    "ai"
   ],
   "core": {
     "voice_lines": {
@@ -203,6 +210,51 @@
     ],
     "missing_address": "deep-space/sector-404",
     "no_run_yet": "No test run yet: the numbers appear after the first deployment."
+  },
+  "ai": {
+    "title": {
+      "en": "AI: from a spark to agents",
+      "pl": "AI: od iskry do agentów"
+    },
+    "parts": [
+      "history",
+      "how-it-works",
+      "language-models",
+      "mini-model",
+      "growth",
+      "agents",
+      "ai-in-testing",
+      "glossary"
+    ],
+    "timeline_years": [1943, 1950, 1956, 1958, 1966, 1974, 1986, 1987, 1997, 2012, 2016, 2017, 2020, 2022, 2023, 2024, 2025],
+    "winters": [1974, 1987],
+    "playground": {
+      "real_bug": [100, 100, 0],
+      "flaky_test": [0, 0, 100]
+    },
+    "tokens": {
+      "sample": "Agents test the login page automatically.",
+      "sample_lights": ["agent", "test", "automation", "page", "login"],
+      "typed": "My cat is happy, my dog is afraid of bugs.",
+      "typed_lights": ["cat", "dog", "happy", "fear", "bug"]
+    },
+    "mini_model": {
+      "planned_steps": 2500,
+      "samples": 6,
+      "needs_training": {
+        "en": "Train the model first",
+        "pl": "Najpierw naucz model"
+      },
+      "question": {
+        "en": "What is an agent?",
+        "pl": "Czym jest agent?"
+      },
+      "answer_starts": {
+        "en": "An agent",
+        "pl": "Agent"
+      }
+    },
+    "agent_lines": 11
   },
   "without_javascript": {
     "terminal": "The terminal needs JavaScript",

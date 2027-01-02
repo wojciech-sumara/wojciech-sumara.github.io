@@ -1,4 +1,4 @@
-import { renderAbout, renderExperience, renderSecurity } from './profile';
+import { renderAbout, renderAiQa, renderExperience, renderSecurity } from './profile';
 import { renderCertificates, renderContact, renderGoals, renderProjects } from './work';
 
 /**
@@ -7,7 +7,7 @@ import { renderCertificates, renderContact, renderGoals, renderProjects } from '
  * Page order; the section numbers (01, 02 …) follow it. Keep the menu (NAV in src/shell/header.ts) in the same order.
  */
 export function renderHomeSections(): string {
-  return [renderAbout, renderExperience, renderProjects, renderCertificates, renderGoals, renderSecurity, renderContact]
+  return [renderAbout, renderExperience, renderProjects, renderCertificates, renderGoals, renderAiQa, renderSecurity, renderContact]
     .map((render, i) => render(i + 1))
     .join('');
 }
