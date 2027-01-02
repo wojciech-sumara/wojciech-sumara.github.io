@@ -3,6 +3,8 @@ import re
 
 from playwright.sync_api import Page, expect
 
+from helpers.helpers import CORE_ACTION_TIMEOUT_MS
+
 # the addresses of the tiles around the core, in their order (one call: every call waits while the core renders)
 _TILE_ADDRESSES_JS = """links => links.map(a => a.getAttribute('href') || '')"""
 # the page's clock stops this far ahead of its own time: further than two Playwright calls take on a loaded CI machine
@@ -84,7 +86,7 @@ class CorePage:
 
     def focus_activate_button(self) -> None:
         self._logger.info('Focusing "Activate core" (as with the Tab key).')
-        self._activate.focus()
+        self._activate.focus(timeout=CORE_ACTION_TIMEOUT_MS)
 
     def press_enter(self) -> None:
         self._logger.info("Pressing Enter.")
@@ -92,13 +94,13 @@ class CorePage:
 
     def activate_core(self) -> None:
         self._logger.info('Clicking "Activate core".')
-        self._activate.click()
+        self._activate.click(timeout=CORE_ACTION_TIMEOUT_MS)
 
     def activate_core_and_catch_voice_line(self) -> tuple[str, int]:
         """Clicks "Activate core" and returns the address and status of the voice line the core then loads."""
         self._logger.info('Clicking "Activate core" and waiting for the voice line to load.')
-        with self.page.expect_response(re.compile(r"/voice/core-\w+\.mp3$")) as answer:
-            self._activate.click()
+        with self.page.expect_response(re.compile(r"/voice/core-\w+\.mp3$"), timeout=CORE_ACTION_TIMEOUT_MS + 15000) as answer:
+            self._activate.click(timeout=CORE_ACTION_TIMEOUT_MS)
         response = answer.value
         self._logger.info(f"The core loaded its voice line: {response.url} ({response.status}).")
         return response.url, response.status
@@ -115,15 +117,15 @@ class CorePage:
 
     def put_core_to_sleep(self) -> None:
         self._logger.info("Clicking POWER (sleep).")
-        self._power.click()
+        self._power.click(timeout=CORE_ACTION_TIMEOUT_MS)
 
     def switch_audio(self) -> None:
         self._logger.info("Clicking the AUDIO switch.")
-        self._audio.click()
+        self._audio.click(timeout=CORE_ACTION_TIMEOUT_MS)
 
     def point_at_menu_tile(self, href: str) -> None:
         self._logger.info(f"Pointing at the tile '{href}' around the core.")
-        self._menu_tile(href).hover()
+        self._menu_tile(href).hover(timeout=CORE_ACTION_TIMEOUT_MS)
 
     def tap_menu_tile(self, href: str) -> None:
         """A tap with a finger (a touch screen): the first one opens the tile's panel, the second one goes there.
@@ -137,7 +139,7 @@ class CorePage:
 
     def focus_menu_tile(self, href: str) -> None:
         self._logger.info(f"Focusing the tile '{href}' around the core (as with the Tab key).")
-        self._menu_tile(href).focus()
+        self._menu_tile(href).focus(timeout=CORE_ACTION_TIMEOUT_MS)
 
     def press_escape(self) -> None:
         self._logger.info("Pressing Escape.")
@@ -145,7 +147,7 @@ class CorePage:
 
     def go_from_menu_panel(self) -> None:
         self._logger.info('Clicking "Go" in the panel of the menu around the core.')
-        self._panel_go.click()
+        self._panel_go.click(timeout=CORE_ACTION_TIMEOUT_MS)
 
     def get_menu_tile_addresses(self) -> list[str]:
         addresses = self._menu_tiles.evaluate_all(_TILE_ADDRESSES_JS)

@@ -32,6 +32,10 @@ _RECORD_TAB_TITLES_JS = """() => {
     new MutationObserver(() => window.__titles.push(document.title))
         .observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });
 }"""
+# after scrolling through a page, how long to give what came into view to load. Only a short wait: on GitHub's runner
+# Firefox never reported the report page's network idle, though all its requests had finished (the checks after it
+# wait on their own)
+_NETWORK_IDLE_TIMEOUT_MS = 5000
 # scrolls down the page half a screen at a time, waiting two frames at each step, so the browser checks what came into
 # view (IntersectionObserver) before the next step: in bigger or faster jumps WebKit misses parts that pass by
 _SCROLL_THROUGH_JS = """async () => {
@@ -135,7 +139,10 @@ class SiteLayoutPage:
         """Scrolls down the page screen by screen, so every part appears (the "rv" reveal) and loads what it needs."""
         self._logger.info("Scrolling through the whole page.")
         self.page.evaluate(_SCROLL_THROUGH_JS)
-        self.page.wait_for_load_state("networkidle")
+        try:
+            self.page.wait_for_load_state("networkidle", timeout=_NETWORK_IDLE_TIMEOUT_MS)
+        except PlaywrightTimeoutError:
+            self._logger.warning(f"The network did not report idle within {_NETWORK_IDLE_TIMEOUT_MS // 1000} s; going on.")
         try:
             expect(self._hidden_reveals).to_have_count(0)
         except AssertionError as e:

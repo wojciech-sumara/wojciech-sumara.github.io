@@ -6,6 +6,9 @@ from playwright.sync_api import Page, expect
 from helpers.helpers import scroll_to_middle
 
 _AI_URL_RE = re.compile(r"/ai/(\?.*)?$")
+# The timeline lights up on the first frame after a scroll. On GitHub's runner WebKit, busy with the big bang on the
+# processor, drew that frame only after more than the usual 10 s.
+_LIGHT_UP_TIMEOUT_MS = 30000
 
 # How much of the big bang's canvas is lit: the share of its pixels brighter than a faint glow (alpha 0-255).
 _CANVAS_LIT_JS = """(canvas) => {
@@ -222,7 +225,7 @@ class AiPage:
             expect(self._events).to_have_count(len(years))
             for y in years:
                 if y <= year:
-                    expect(self._event(y)).to_have_class(re.compile(r"\bis-lit\b"))
+                    expect(self._event(y)).to_have_class(re.compile(r"\bis-lit\b"), timeout=_LIGHT_UP_TIMEOUT_MS)
             if years[-1] > year:
                 expect(self._event(years[-1])).not_to_have_class(re.compile(r"\bis-lit\b"))
             later = [y for y in years if y > year]

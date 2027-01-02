@@ -58,8 +58,9 @@ SCREENSHOTS_DIR = E2E_DIR / "screenshots"
 TRACES_DIR = E2E_DIR / "traces"
 AXE_REPORTS_DIR = E2E_DIR / "axe-reports"
 
-# how long a Playwright action (click, fill, goto) and an expect() may wait, in ms
-ACTION_TIMEOUT_MS = 15000
+# how long a Playwright action (click, fill, hover) may wait, in ms. On GitHub's runner, with four browsers drawing the
+# home page's 3D core on the processor, every step of a click (find, stand still, scroll, press) can take 3-5 s
+ACTION_TIMEOUT_MS = 30000
 # how long opening a page may take: Firefox and WebKit draw the 3D core on the CPU, and with four browsers at work in
 # parallel the home page can take longer than an action to load (about 3 s alone)
 NAVIGATION_TIMEOUT_MS = 30000

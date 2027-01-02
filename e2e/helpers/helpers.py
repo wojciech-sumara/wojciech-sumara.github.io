@@ -146,8 +146,11 @@ _CORE_SETTLED_JS = """() => {
     return !state || state === 'warm' || document.documentElement.classList.contains('no-webgl');
 }"""
 # with a graphics card a fraction of a second; on a CI machine without one WebKit compiles on the processor (shared
-# with the other browsers of the run) and drew no frame for ~14 s
-CORE_WARM_UP_TIMEOUT_MS = 30000
+# with the other browsers of the run) and drew no frame for ~14 s, on a slow runner once for over 30 s
+CORE_WARM_UP_TIMEOUT_MS = 45000
+# how long an action on the live core (its button, switches and menu) may take: the active core is the heaviest thing
+# the site draws, and on GitHub's runner such clicks went past the usual action timeout
+CORE_ACTION_TIMEOUT_MS = 45000
 
 
 def wait_for_core_to_warm_up(page: Page) -> None:
